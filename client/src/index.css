@@ -54,8 +54,8 @@
 
 :root {
   /* Brand Palette */
-  --teal: #159a99;
-  --teal-dark: #0e7a79;
+  --teal: #0e7a79; /* was #159a99; darkened for 4.5:1 text contrast on cream */
+  --teal-dark: #0b6463;
   --teal-light: #1db8b7;
   --sea: #79d4cd;
   --sea-light: #a3e4df;

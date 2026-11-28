@@ -1,6 +1,7 @@
 import { trpc } from "@/lib/trpc";
 import type { Cart } from "@shared/commerce/types";
 import { toast } from "sonner";
+import { trackBeginCheckout } from "@/lib/analytics";
 import {
   createContext,
   ReactNode,
@@ -172,6 +173,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const proceedToCheckout = useCallback(async () => {
     if (!cart?.id || !cart.items.length) return;
     setLoading(true);
+    trackBeginCheckout(
+      cart.items.map(item => ({
+        item_id: item.variantId,
+        item_name: item.productTitle,
+        item_variant: item.variantTitle,
+        price: Number.parseFloat(item.unitPrice.amount),
+        quantity: item.quantity,
+      })),
+      cart.subtotal.currencyCode
+    );
     try {
       const checkout = await utils.client.commerce.cart.checkout.mutate({
         cartId: cart.id,

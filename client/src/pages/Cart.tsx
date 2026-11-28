@@ -2,6 +2,8 @@ import { Link } from "wouter";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { formatMoney } from "@/lib/format";
+import SmartImage from "@/components/SmartImage";
+import { holidayNote } from "@/lib/holiday";
 
 export default function CartPage() {
   const { cart, itemCount, loading, updateQuantity, removeItem, proceedToCheckout } = useCart();
@@ -12,6 +14,9 @@ export default function CartPage() {
         <div className="container py-12 md:py-16">
           <span className="eyebrow mb-3 block">Your order</span>
           <h1 className="text-3xl md:text-5xl">Shopping Cart</h1>
+          <Link href="/collections/apparel" className="mt-4 inline-block text-sm font-semibold text-teal underline underline-offset-2">
+            &larr; Continue shopping
+          </Link>
         </div>
       </section>
 
@@ -32,7 +37,7 @@ export default function CartPage() {
                 <article key={item.lineId} className="flex gap-4 rounded-2xl border border-border bg-card p-4 md:p-5">
                   <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-muted md:h-32 md:w-32">
                     {item.image ? (
-                      <img src={item.image.url} alt={item.image.altText || item.productTitle} className="h-full w-full object-cover" />
+                      <SmartImage urls={[item.image.url]} alt={item.productTitle} width={400} className="h-full w-full object-cover" />
                     ) : (
                       <div className="grid h-full w-full place-items-center font-bold text-teal">WK</div>
                     )}
@@ -80,8 +85,14 @@ export default function CartPage() {
                 <span className="font-bold">Total</span>
                 <strong className="text-lg text-teal">{formatMoney(cart.total)}</strong>
               </div>
-              <button type="button" onClick={proceedToCheckout} className="btn btn-primary w-full">Secure Checkout</button>
+              <button type="button" onClick={proceedToCheckout} disabled={loading} className="btn btn-primary w-full">Secure Checkout</button>
               <p className="mt-3 text-center text-xs text-muted-foreground">Payments processed securely by Stripe.</p>
+              {holidayNote() ? (
+                <p className="mt-4 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">{holidayNote()}</p>
+              ) : null}
+              <Link href="/collections/apparel" className="mt-4 block text-center text-sm font-semibold text-teal underline underline-offset-2">
+                Continue shopping
+              </Link>
             </aside>
           </div>
         )}

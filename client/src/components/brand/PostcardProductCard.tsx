@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { Link } from "wouter";
-import { Heart, ShoppingBag } from "lucide-react";
+import SmartImage from "@/components/SmartImage";
 
 interface PostcardProductCardProps {
   handle: string;
@@ -15,47 +14,6 @@ interface PostcardProductCardProps {
   eager?: boolean;
   /** Which club the shopper came from, so the product page can use that voice. */
   club?: "men" | "women";
-}
-
-function CardPhoto({
-  urls,
-  title,
-  eager,
-}: {
-  urls: string[];
-  title: string;
-  eager?: boolean;
-}) {
-  const [index, setIndex] = useState(0);
-  const url = urls[index];
-  if (!url) {
-    return (
-      <div
-        className="w-full h-full flex items-center justify-center"
-        style={{
-          background: "linear-gradient(160deg, #0f3a3d 0%, #123e48 100%)",
-        }}
-      >
-        <span
-          className="text-sm font-bold tracking-[0.2em] text-white/80"
-          style={{ fontFamily: "var(--font-display)" }}
-        >
-          WK
-        </span>
-      </div>
-    );
-  }
-  return (
-    <img
-      src={url}
-      alt={title}
-      decoding="async"
-      loading={eager ? "eager" : "lazy"}
-      onError={() => setIndex(current => current + 1)}
-      className="w-full h-full object-contain bg-[#f4f1ea] transition-transform duration-700 group-hover:scale-105"
-      style={{ transitionTimingFunction: "var(--ease-out)" }}
-    />
-  );
 }
 
 /**
@@ -84,7 +42,7 @@ export default function PostcardProductCard({
   const isNew = tags.some(t => t.toLowerCase().includes("new"));
 
   return (
-    <Link href={href}>
+    <Link href={href} className="block" aria-label={`${title}, $${price}`}>
       <article className="group relative cursor-pointer">
         {/* Card body */}
         <div
@@ -97,33 +55,15 @@ export default function PostcardProductCard({
         >
           {/* Image area */}
           <div className="aspect-[4/5] overflow-hidden relative bg-[#f4f1ea]">
-            <CardPhoto urls={photos} title={title} eager={eager} />
-
-            {/* Hover overlay with quick actions */}
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500 flex items-end justify-center pb-6 opacity-0 group-hover:opacity-100">
-              <div className="flex gap-2">
-                <button
-                  className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-110 active:scale-95"
-                  onClick={e => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }}
-                  aria-label="Add to wishlist"
-                >
-                  <Heart className="w-4 h-4 text-ink" />
-                </button>
-                <button
-                  className="w-10 h-10 rounded-full bg-white/95 backdrop-blur-sm flex items-center justify-center shadow-lg transition-transform duration-200 hover:scale-110 active:scale-95"
-                  onClick={e => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }}
-                  aria-label="Quick add to cart"
-                >
-                  <ShoppingBag className="w-4 h-4 text-ink" />
-                </button>
-              </div>
-            </div>
+            <SmartImage
+              urls={photos.slice(0, 3)}
+              alt={title}
+              width={400}
+              sizes="(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw"
+              loading={eager ? "eager" : "lazy"}
+              className="w-full h-full object-contain bg-[#f4f1ea] transition-transform duration-700 group-hover:scale-105"
+              style={{ transitionTimingFunction: "var(--ease-out)" }}
+            />
 
             {/* Badges */}
             <div className="absolute top-3 left-3 flex flex-col gap-1.5">

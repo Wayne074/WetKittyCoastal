@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { Link } from "wouter";
 import { setPageMeta } from "@/const";
 import { EmailLink } from "./Info";
 
@@ -21,8 +22,13 @@ export default function ReturnsPage() {
         </div>
 
         <div>
+          <h2 className="mb-3 text-2xl">Damaged or misprinted items</h2>
+          <p className="text-muted-foreground">If your item arrives damaged, misprinted, or isn&apos;t what you ordered, email <EmailLink /> with your order number and clear photos of the problem, and we&apos;ll take a look.</p>
+        </div>
+
+        <div>
           <h2 className="mb-3 text-2xl">Made-to-order items</h2>
-          <p className="text-muted-foreground">Returns and exchanges are not accepted for buyer&apos;s remorse, choosing the wrong size or color, or changing your mind after delivery. Please check the product details and size information before ordering.</p>
+          <p className="text-muted-foreground">Returns and exchanges are not accepted for buyer&apos;s remorse, choosing the wrong size or color, or changing your mind after delivery. Please check the product details and the <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link> before ordering.</p>
         </div>
 
         <div>

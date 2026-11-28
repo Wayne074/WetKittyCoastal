@@ -1,13 +1,10 @@
 import { useState, useMemo, useEffect } from "react";
 import { Filter, SlidersHorizontal, X } from "lucide-react";
 import { trpc } from "@/lib/trpc";
-import {
-  WaveSeparator,
-  PawLoader,
-  PostcardProductCard,
-} from "@/components/brand";
+import { WaveSeparator, PostcardProductCard } from "@/components/brand";
 import { cardImageUrls } from "@shared/commerce/featured";
 import { setPageMeta } from "@/const";
+import { responsiveImage } from "@/lib/images";
 
 interface CollectionPageProps {
   handle?: string;
@@ -59,32 +56,31 @@ export default function CollectionPage({
     setPageMeta(pageTitle, descContent, heroImage);
   }, [title, description, seoTitle, seoDescription, heroImage]);
 
-  const { data: products = [], isLoading } =
-    trpc.commerce.products.list.useQuery({
-      first: 100,
-      collectionHandle: handle,
-    });
+  const {
+    data: products = [],
+    isLoading,
+    isError,
+    refetch,
+    isFetching,
+  } = trpc.commerce.products.summary.useQuery({
+    first: 100,
+    collectionHandle: handle,
+  });
 
   const filteredAndSorted = useMemo(() => {
     let result = [...products];
 
     // Size filter
     if (sizeFilter) {
-      result = result.filter((p: any) =>
-        p.variants?.some(
-          (v: any) =>
-            v.availableForSale !== false &&
-            (v.selectedOptions ?? []).some(
-              (o: any) => String(o.value).toUpperCase() === sizeFilter
-            )
-        )
+      result = result.filter(p =>
+        p.sizes.some(size => size.toUpperCase() === sizeFilter)
       );
     }
 
     // Price filter
     if (priceFilter) {
-      result = result.filter((p: any) => {
-        const price = parseFloat(p.variants?.[0]?.price?.amount || "0");
+      result = result.filter(p => {
+        const price = parseFloat(p.price.amount || "0");
         return price >= priceFilter.min && price <= priceFilter.max;
       });
     }
@@ -93,20 +89,16 @@ export default function CollectionPage({
     switch (sortBy) {
       case "price-low":
         return result.sort(
-          (a: any, b: any) =>
-            parseFloat(a.variants[0]?.price.amount || "0") -
-            parseFloat(b.variants[0]?.price.amount || "0")
+          (a, b) => parseFloat(a.price.amount) - parseFloat(b.price.amount)
         );
       case "price-high":
         return result.sort(
-          (a: any, b: any) =>
-            parseFloat(b.variants[0]?.price.amount || "0") -
-            parseFloat(a.variants[0]?.price.amount || "0")
+          (a, b) => parseFloat(b.price.amount) - parseFloat(a.price.amount)
         );
       case "newest":
-        return result.sort((a: any, b: any) => Number(b.id) - Number(a.id));
+        return result.sort((a, b) => Number(b.id) - Number(a.id));
       case "title-az":
-        return result.sort((a: any, b: any) => a.title.localeCompare(b.title));
+        return result.sort((a, b) => a.title.localeCompare(b.title));
       default:
         return result;
     }
@@ -120,8 +112,11 @@ export default function CollectionPage({
       <section className="relative min-h-[320px] overflow-hidden md:min-h-[420px]">
         {heroImage ? (
           <img
-            src={heroImage}
+            src={responsiveImage(heroImage, 1280).src}
+            srcSet={responsiveImage(heroImage, 1280).srcSet}
+            sizes="100vw"
             alt=""
+            fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover"
           />
         ) : null}
@@ -225,9 +220,12 @@ export default function CollectionPage({
                   </span>
                 )}
               </button>
-              <span className="text-sm text-muted-foreground">
-                {filteredAndSorted.length}{" "}
-                {filteredAndSorted.length === 1 ? "product" : "products"}
+              <span className="text-sm text-muted-foreground" aria-live="polite">
+                {isLoading
+                  ? "Loading products…"
+                  : isError
+                    ? ""
+                    : `${filteredAndSorted.length} ${filteredAndSorted.length === 1 ? "product" : "products"}`}
               </span>
             </div>
 
@@ -350,20 +348,47 @@ export default function CollectionPage({
       <section className="section">
         <div className="container">
           {isLoading ? (
-            <div className="flex justify-center py-24">
-              <PawLoader size="lg" />
+            <div
+              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
+              aria-busy="true"
+              aria-label="Loading products"
+            >
+              {Array.from({ length: 8 }, (_, i) => (
+                <div key={i} className="rounded-2xl overflow-hidden border border-border/50">
+                  <div className="aspect-[4/5] animate-pulse bg-[#ece6da]" />
+                  <div className="p-4 space-y-2 bg-card">
+                    <div className="h-4 w-3/4 animate-pulse rounded bg-[#ece6da]" />
+                    <div className="h-4 w-1/3 animate-pulse rounded bg-[#ece6da]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isError ? (
+            <div className="text-center py-20">
+              <p className="text-base font-semibold text-foreground mb-2">
+                The products didn&apos;t load.
+              </p>
+              <p className="text-sm text-muted-foreground mb-6">
+                Check your connection and try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                disabled={isFetching}
+                className="btn btn-primary"
+              >
+                {isFetching ? "Trying again…" : "Try again"}
+              </button>
             </div>
           ) : filteredAndSorted.length > 0 ? (
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-              {filteredAndSorted.map((product: any, index: number) => (
+              {filteredAndSorted.map((product, index) => (
                 <PostcardProductCard
                   key={product.id}
                   handle={product.handle}
                   title={product.title}
-                  price={product.variants?.[0]?.price?.amount || "0"}
-                  compareAtPrice={
-                    product.variants?.[0]?.compareAtPrice?.amount ?? undefined
-                  }
+                  price={product.price.amount}
+                  compareAtPrice={product.compareAtPrice?.amount ?? undefined}
                   imageUrls={cardImageUrls(product.images, index)}
                   eager={index < 8}
                   tags={product.tags || []}
@@ -396,8 +421,7 @@ export default function CollectionPage({
                 Coming Soon
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                This collection is being curated. Join the Crew to get first
-                access when it drops.
+                This collection is being curated. New designs are on the way.
               </p>
             </div>
           )}
@@ -413,11 +437,11 @@ export default function CollectionPage({
             "@type": "CollectionPage",
             name: title,
             description: description,
-            url: window.location.href,
+            url: `https://wetkittycoastal.com${window.location.pathname}`,
             isPartOf: {
               "@type": "WebSite",
-              name: "Wet Kitty Apparel",
-              url: window.location.origin,
+              name: "Wet Kitty Coastal",
+              url: "https://wetkittycoastal.com/",
             },
           }),
         }}

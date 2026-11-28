@@ -55,12 +55,6 @@ export function AboutPage() {
       <Block title="MADE TO ORDER">
         <p>Most Wet Kitty apparel is made when you order it instead of sitting in a warehouse waiting to be sold. That lets us build the brand without filling shelves with leftovers and keeps the focus on creating designs people actually want to wear.</p>
       </Block>
-      <Block title="GET IN EARLY">
-        <p>Wet Kitty Coastal is still at the beginning. That is the point.</p>
-        <p>The people finding us now aren’t showing up after the brand became something. They’re the people helping make it something.</p>
-        <p>Years from now, if Wet Kitty is everywhere, we want the original crew to be able to say:</p>
-        <p>“I was there before everybody knew the name.”</p>
-      </Block>
     </InfoPage>
   );
 }
@@ -88,7 +82,7 @@ export function FaqPage() {
   const faqs: [string, ReactNode][] = [
     ["How much is shipping?", <>$5.99 flat, and free on orders over $100. See <Link href="/shipping" className="font-semibold text-teal underline underline-offset-2">Shipping</Link>.</>],
     ["How long will my order take?", "Everything is made to order. Most orders arrive in about 5–12 business days."],
-    ["How do the tees and hoodies fit?", "Our tees and hoodies are a classic, relaxed fit. The women's tees, raglan baby tees and crop tanks are a closer, fitted cut. If you're between sizes, size up."],
+    ["How do the tees and hoodies fit?", <>Our tees and hoodies are a classic, relaxed fit. The women&apos;s tees, raglan baby tees and crop tanks are a closer, fitted cut. If you&apos;re between sizes, size up. Measurements are in the <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link>.</>],
     ["How should I wash my gear?", "Wash inside out in cold water and tumble dry low or hang dry. Don't iron directly on the print."],
     ["Can I return or exchange an item?", <>Because every item is made just for you, we can&apos;t take returns for a change of mind or the wrong size. If something is wrong with your order, email <EmailLink /> with your order number and photos. See <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">Returns</Link>.</>],
     ["How do I contact you?", <>Email <EmailLink />.</>],
@@ -113,83 +107,67 @@ export function ContactPage() {
   );
 }
 
-function Mark({
-  who,
-  children,
-}: {
-  who: "WAYNE" | "COUNSEL";
-  children: ReactNode;
-}) {
-  const label = who === "WAYNE" ? "NEEDS WAYNE" : "NEEDS COUNSEL";
-  return (
-    <strong className="text-foreground">
-      [{label}] {children}
-    </strong>
-  );
-}
+const UPDATED = "November 28, 2026";
 
 export function PrivacyPage() {
   return (
     <InfoPage
       eyebrow="Legal"
       title="Privacy Policy"
-      meta="How Wet Kitty Coastal handles order and contact information. Draft for the private preview, not a lawyer-approved policy."
-      intro="This page describes what this site actually does today. It is a draft for the private preview. It is not a finished legal policy."
+      meta="How Wet Kitty Coastal collects, uses and shares information when you shop at wetkittycoastal.com."
+      intro={`How Wet Kitty Coastal handles your information when you visit or shop at wetkittycoastal.com. Last updated ${UPDATED}.`}
     >
-      <Block title="Who this is about">
+      <Block title="Who we are">
         <p>
-          The shop name on this site is Wet Kitty Coastal.{" "}
-          <Mark who="WAYNE">
-            Legal name of the seller, mailing address, and state of formation are not on this page.
-          </Mark>
-        </p>
-        <p>
-          Questions about your information: <EmailLink />.
+          This site is run by Wet Kitty Coastal. Questions about your information: <EmailLink />.
         </p>
       </Block>
       <Block title="What we collect">
         <p>
-          Apparel is made to order.
+          <strong className="text-foreground">Orders.</strong> Checkout is hosted by Stripe. When you place an order, Stripe collects your name, email, phone number, shipping address and payment details so the order can be paid for, made and shipped. We receive your order details and contact and shipping information. We never see or store your full card number.
         </p>
         <p>
-          Shop checkout is Stripe-hosted. PayPal is not offered. Stripe collects the payment details. This site does not store your full card number. Stripe also receives the name, email, and shipping address you enter so the order can be made and shipped.
+          <strong className="text-foreground">Email signup.</strong> If you sign up for new-drop emails on the homepage or newsletter page, we keep your email address to send you those emails. You can unsubscribe at any time by emailing <EmailLink />.
         </p>
         <p>
-          If you email <EmailLink />, we keep that email and whatever you send, including an order number or photos, so we can answer you.
+          <strong className="text-foreground">Messages.</strong> If you email us, we keep your message and anything you include (such as an order number or photos) so we can help you.
         </p>
         <p>
-          The shopping bag keeps a cart id in your browser&apos;s local storage so the bag can be reopened on this device.
+          <strong className="text-foreground">Your cart.</strong> Your shopping bag is saved in your browser&apos;s local storage so it&apos;s still there when you come back on the same device.
         </p>
       </Block>
-      <Block title="Site analytics">
+      <Block title="Analytics and cookies">
         <p>
-          We use Google Analytics to see how many people visit, which pages they view, and how they found us (for example Instagram or TikTok). Google Analytics sets cookies and collects details like your device, browser, approximate location, and the pages you view. We use it only to understand and improve the shop.
+          We use Google Analytics to understand how people find and use the shop: pages viewed, products viewed, items added to the cart, checkouts started and completed purchases (order total and items, not your name or card). Google Analytics uses cookies and collects details such as your device, browser and approximate location.
         </p>
         <p>
-          You can block it with your browser&apos;s privacy settings or Google&apos;s opt-out add-on at tools.google.com/dlpage/gaoptout. This site does not run ad pixels or a mailing-list signup, and we do not sell customer lists.
+          You can block analytics cookies in your browser settings or with Google&apos;s opt-out add-on at tools.google.com/dlpage/gaoptout. We don&apos;t run advertising pixels on this site.
         </p>
       </Block>
-      <Block title="Who else sees it">
+      <Block title="How we use it">
+        <p>To process, make and ship your order; to answer your questions; to send new-drop emails if you signed up; and to keep the shop working and improve it.</p>
+      </Block>
+      <Block title="Who we share it with">
         <p>
-          Stripe processes the payment. The printer who makes the gear receives what they need to print and ship the order (the item, size, and delivery address). We do not sell customer lists.
+          We share information only with the companies that help us run the shop: Stripe (payments), our print and fulfillment partner and shipping carriers (the items, your name and your delivery address, so your order can be made and delivered), and Google (analytics). We may also share information when required by law.
         </p>
-        <p>
-          <Mark who="COUNSEL">
-            Name the fulfillment company in a customer-facing policy only if you want it public. Customer product pages do not name the printer.
-          </Mark>
-        </p>
-        <p>
-          <Mark who="COUNSEL">
-            Whether GDPR, UK GDPR, CCPA/CPRA, or another privacy law applies, and what access, deletion, or opt-out rights to promise, is not decided here.
-          </Mark>
-        </p>
+        <p>We do not sell your personal information.</p>
       </Block>
       <Block title="How long we keep it">
         <p>
-          <Mark who="COUNSEL">
-            Retention periods for orders and support emails are not set.
-          </Mark>
+          We keep order records for as long as we need them to fulfill orders, help with order problems, and meet tax, accounting and legal requirements. We keep your signup email until you unsubscribe.
         </p>
+      </Block>
+      <Block title="Your choices">
+        <p>
+          You can ask us to access, correct or delete your personal information, or to stop sending you emails, by writing to <EmailLink />. We&apos;ll respond as required by applicable law.
+        </p>
+      </Block>
+      <Block title="Children">
+        <p>This shop is not directed to children under 13, and we don&apos;t knowingly collect their information.</p>
+      </Block>
+      <Block title="Changes">
+        <p>If we change this policy, we&apos;ll post the new version here with a new date.</p>
       </Block>
     </InfoPage>
   );
@@ -200,71 +178,53 @@ export function TermsPage() {
     <InfoPage
       eyebrow="Legal"
       title="Terms of Service"
-      meta="Draft terms for Wet Kitty Coastal made-to-order apparel. Not lawyer-approved."
-      intro="These terms are a draft so the private preview has a page to link. They are not a lawyer-approved contract."
+      meta="Terms for shopping Wet Kitty Coastal made-to-order apparel at wetkittycoastal.com."
+      intro={`These terms apply when you use wetkittycoastal.com or buy from Wet Kitty Coastal. Last updated ${UPDATED}.`}
     >
-      <Block title="The seller">
+      <Block title="Who you're buying from">
         <p>
-          You are buying from the Wet Kitty Coastal shop.{" "}
-          <Mark who="WAYNE">
-            Legal entity name, mailing address, and state of formation go here.
-          </Mark>
-        </p>
-        <p>
-          Support: <EmailLink />.
+          You are buying from Wet Kitty Coastal. Questions or order help: <EmailLink />.
         </p>
       </Block>
       <Block title="Made-to-order apparel">
         <p>
-          Tees, hoodies, hats, and the other gear are printed when you order them. They are not sitting in a warehouse waiting. That is why a change of mind or a wrong size is not a normal return. The <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">Returns</Link> page says the same thing.
+          Tees, hoodies, hats and other gear are printed when you order them. They aren&apos;t sitting in a warehouse, which is why a change of mind or the wrong size isn&apos;t a normal return. Please check the product details and the{" "}
+          <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link> before you order. See{" "}
+          <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">Returns</Link> for details.
         </p>
         <p>
-          If something arrives damaged, misprinted, or not what you ordered, email <EmailLink /> with the order number and clear photos.
+          If something arrives damaged, misprinted, or not what you ordered, email <EmailLink /> with your order number and clear photos.
         </p>
         <p>
-          <Mark who="COUNSEL">
-            A refund or replacement window was not provided, so none is stated here. Do not read the returns page as a 30-day policy.
-          </Mark>
+          Product photos are digital mockups. Colors and print placement can look slightly different in person and from screen to screen.
         </p>
       </Block>
-      <Block title="Price, shipping, and payment">
+      <Block title="Prices and payment">
         <p>
-          The price on the product page is the item price in US dollars. Shipping is $5.99 for standard shipping, and free on orders over $100. Most made-to-order orders arrive in about 5–12 business days after you order. Shipping is shown again before you pay.
+          Prices are in US dollars. Checkout is hosted by Stripe, and we don&apos;t store your full card number. Shipping is shown before you pay (see{" "}
+          <Link href="/shipping" className="font-semibold text-teal underline underline-offset-2">Shipping</Link>), and any applicable sales tax is calculated at checkout.
         </p>
         <p>
-          <Mark who="COUNSEL">
-            Sales tax is calculated at Stripe checkout. This page does not state a tax rate or which states are registered.
-          </Mark>
-        </p>
-        <p>
-          Shop checkout is hosted by Stripe. PayPal is not live and is not a way to pay. We do not store your full card number.
-        </p>
-        <p>
-          The public shop is not open yet. These product terms apply when an order can actually be placed.
+          If a product is listed with an obvious error, or an item can&apos;t be made, we may cancel the order and will contact you by email.
         </p>
       </Block>
-      <Block title="Disputes">
+      <Block title="Shipping and delivery">
         <p>
-          <Mark who="COUNSEL">
-            Governing law, venue, arbitration, class-action waiver, and any cap on damages are intentionally left out. Do not assume Florida law or an arbitration clause.
-          </Mark>
-        </p>
-        <p>
-          Until that is written, write to <EmailLink /> and we will try to fix a real order problem.
+          We currently ship to addresses in the United States. Most orders arrive in about 5–12 business days from when you order. Delivery times are estimates, not guarantees. You&apos;ll get tracking by email when your order ships. If you enter the wrong address, contact us right away.
         </p>
       </Block>
-      <Block title="The rest">
+      <Block title="Our designs">
         <p>
-          <Mark who="WAYNE">
-            Minimum age to buy, and whether the brand&apos;s adult positioning is a rule of purchase, was not set for these terms.
-          </Mark>
+          The Wet Kitty Coastal name, logos, designs, photos and text on this site belong to Wet Kitty Coastal. Please don&apos;t copy or reuse them without our written permission.
         </p>
+      </Block>
+      <Block title="Using the site">
+        <p>Please don&apos;t misuse the site, interfere with how it works, or use it for anything unlawful.</p>
+      </Block>
+      <Block title="Changes and contact">
         <p>
-          <Mark who="COUNSEL">
-            Trademark, user-content, and limitation-of-liability language is not included until counsel writes it.
-          </Mark>
+          We may update these terms. The version posted here, with its date, applies to orders placed after it is posted. Questions: <EmailLink />.
         </p>
-        <p>Last drafted for the private preview on September 30, 2026. The shop is not published by this page.</p>
       </Block>
     </InfoPage>
   );

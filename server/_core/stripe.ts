@@ -50,7 +50,10 @@ type StripeSession = {
       amount_total?: number | null;
       price?: {
         unit_amount?: number | null;
-        product?: { metadata?: Record<string, string> } | string | null;
+        product?:
+          | { name?: string; metadata?: Record<string, string> }
+          | string
+          | null;
       } | null;
     }>;
   } | null;
@@ -294,6 +297,52 @@ async function retrieveCheckoutSession(id: string) {
   return stripeFetch<StripeSession>(
     `/checkout/sessions/${encodeURIComponent(id)}?${params}`
   );
+}
+
+/**
+ * Order confirmation for /checkout/success and the GA4 purchase event.
+ * Read-only. Returns no customer details (no name, email or address).
+ */
+export async function getCheckoutSummary(sessionId: string) {
+  let session: StripeSession & { status?: string | null };
+  try {
+    session = await retrieveCheckoutSession(sessionId);
+  } catch {
+    return { found: false as const, paid: false };
+  }
+  const paid =
+    session.payment_status === "paid" ||
+    session.payment_status === "no_payment_required";
+  const money = (value?: number | null) =>
+    Math.round(value ?? 0) / 100;
+  const items = (session.line_items?.data ?? []).map(line => {
+    const product =
+      typeof line.price?.product === "object" ? line.price.product : null;
+    const quantity = line.quantity ?? 1;
+    const unit =
+      line.price?.unit_amount ??
+      (line.amount_total ? Math.round(line.amount_total / quantity) : 0);
+    return {
+      item_id: product?.metadata?.printful_variant_id ?? "",
+      item_name:
+        product?.name ?? "Wet Kitty item",
+      price: money(unit),
+      quantity,
+    };
+  });
+  return {
+    found: true as const,
+    paid,
+    transactionId: session.id,
+    currency: (session.currency || "usd").toUpperCase(),
+    value: money(session.amount_total),
+    shipping: money(
+      session.shipping_cost?.amount_total ??
+        session.total_details?.amount_shipping
+    ),
+    tax: money(session.total_details?.amount_tax),
+    items,
+  };
 }
 
 async function fulfillPaidSession(sessionId: string) {

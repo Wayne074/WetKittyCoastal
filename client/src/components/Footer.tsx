@@ -6,8 +6,9 @@ const columns = [
     links: [
       { label: "Men", href: "/collections/men" },
       { label: "Women", href: "/collections/women" },
-      { label: "Collections", href: "/collections/apparel" },
+      { label: "Hoodies", href: "/collections/hoodies" },
       { label: "Accessories", href: "/collections/accessories" },
+      { label: "Shop All", href: "/collections/apparel" },
     ],
   },
   {
@@ -15,7 +16,7 @@ const columns = [
     links: [
       { label: "About Us", href: "/about" },
       { label: "Our Story", href: "/about" },
-      { label: "Community", href: "/community" },
+      { label: "Newsletter", href: "/community" },
       { label: "Contact", href: "/contact" },
     ],
   },
@@ -24,6 +25,7 @@ const columns = [
     links: [
       { label: "FAQs", href: "/faq" },
       { label: "Shipping", href: "/shipping" },
+      { label: "Size Guide", href: "/size-guide" },
       { label: "Returns", href: "/returns" },
       { label: "Privacy Policy", href: "/privacy" },
       { label: "Terms of Service", href: "/terms" },
@@ -39,7 +41,12 @@ export default function Footer() {
           <div className="lg:col-span-4">
             <Link href="/" className="inline-block mb-4" aria-label="Wet Kitty Coastal home">
               <img
-                src="/images/brand/wet-kitty-mark.png"
+                src="/images/brand/wet-kitty-mark-160.webp"
+                srcSet="/images/brand/wet-kitty-mark-160.webp 160w, /images/brand/wet-kitty-mark-320.webp 320w"
+                sizes="96px"
+                width={96}
+                height={96}
+                loading="lazy"
                 alt="Wet Kitty Coastal"
                 className="h-24 w-auto"
               />
@@ -76,10 +83,27 @@ export default function Footer() {
             <h4 className="text-xs font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "#e7c56a" }}>
               Follow the Tide
             </h4>
-            <p className="text-sm leading-relaxed" style={{ color: "rgba(246,239,228,0.72)" }}>
-              Stay Salty. Ride Free.
-            </p>
-            <p className="mt-6 text-xs" style={{ color: "rgba(246,239,228,0.45)" }}>
+            <nav className="flex flex-col gap-2.5" aria-label="Social media">
+              <a
+                href="https://www.instagram.com/wetkittycoastal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm transition-colors hover:text-[#7fd8d4]"
+                style={{ color: "rgba(246,239,228,0.72)" }}
+              >
+                Instagram
+              </a>
+              <a
+                href="https://www.tiktok.com/@wetkittycoastal"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm transition-colors hover:text-[#7fd8d4]"
+                style={{ color: "rgba(246,239,228,0.72)" }}
+              >
+                TikTok
+              </a>
+            </nav>
+            <p className="mt-6 text-xs" style={{ color: "rgba(246,239,228,0.6)" }}>
               &copy; {new Date().getFullYear()} Wet Kitty Coastal.
               <br />
               All Rights Reserved.

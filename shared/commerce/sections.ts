@@ -40,7 +40,7 @@ export const SHOP_SECTIONS: ShopSection[] = [
     subtitle: "Men's Club",
     tagline: "Kickstands up. The coast road is calling and the sun's going down.",
     description:
-      "Chrome, salt air, and the crew riding three wide toward the Gulf. The Kitty rides too.",
+      "Chrome, salt air, and your people riding three wide toward the Gulf. The Kitty rides too.",
   },
   {
     handle: "women",

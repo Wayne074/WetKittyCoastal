@@ -51,7 +51,7 @@ export function SectionCollection({ handle }: { handle: string }) {
       gradient={look.gradient}
       accent={look.accent}
       heroImage={look.image}
-      seoTitle={`${section.subtitle} — ${section.title} | Wet Kitty`}
+      seoTitle={`${section.subtitle} | ${section.title} | Wet Kitty Coastal`}
       seoDescription={`Shop Wet Kitty ${section.subtitle.toLowerCase()}. ${section.description}`}
     />
   );
@@ -67,8 +67,8 @@ export function AllApparelCollection() {
       gradient="linear-gradient(160deg, #060e12 0%, #0d3040 100%)"
       accent="var(--teal)"
       heroImage="/images/lifestyle/shop-all.jpg"
-      seoTitle="Shop All | Wet Kitty"
-      seoDescription="Shop every Wet Kitty tee, hoodie, women's piece, and accessory — premium coastal biker apparel."
+      seoTitle="Shop All | Wet Kitty Coastal"
+      seoDescription="Shop every Wet Kitty tee, hoodie, women's piece, and accessory: premium coastal biker apparel, made to order on the Gulf."
     />
   );
 }

@@ -20,6 +20,8 @@ import CartPage from "./pages/Cart";
 import ReturnsPage from "./pages/Returns";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import OpenSoon from "./pages/OpenSoon";
+import SizeGuidePage from "./pages/SizeGuide";
+import SearchPage from "./pages/Search";
 import {
   AboutPage,
   ContactPage,
@@ -30,25 +32,13 @@ import {
 } from "./pages/Info";
 import { SHOP_OPEN } from "./const";
 
-function withPreview(path: string) {
-  try {
-    const on =
-      sessionStorage.getItem("wk-preview") === "1" ||
-      new URLSearchParams(window.location.search).get("preview") === "wkcrew26";
-    if (!on) return path;
-  } catch {
-    return path;
-  }
-  const u = new URL(path, window.location.origin);
-  u.searchParams.set("preview", "wkcrew26");
-  return u.pathname + u.search + u.hash;
+function Redirect({ to }: { to: string }) {
+  if (typeof window !== "undefined") window.location.replace(to);
+  return null;
 }
 
 function RedirectHome() {
-  if (typeof window !== "undefined") {
-    window.location.replace(withPreview("/"));
-  }
-  return null;
+  return <Redirect to="/" />;
 }
 
 // Stable component per section so routes never remount on re-render.
@@ -60,10 +50,7 @@ const SECTION_COMPONENTS: Record<string, ComponentType> = Object.fromEntries(
 );
 
 function LegacyCollectionRedirect({ to }: { to: string }) {
-  if (typeof window !== "undefined") {
-    window.location.replace(withPreview(to));
-  }
-  return null;
+  return <Redirect to={to} />;
 }
 
 function ShopRoute({
@@ -121,7 +108,13 @@ function Router() {
                     </Route>
                     <Route path={"/wishlist"} component={RedirectHome} />
                     <Route path={"/community"} component={Community} />
-                    <Route path={"/founding-crew"} component={RedirectHome} />
+                    <Route path={"/founding-crew"}>
+                      {() => <Redirect to="/collections/apparel" />}
+                    </Route>
+                    <Route path={"/size-guide"} component={SizeGuidePage} />
+                    <Route path={"/search"}>
+                      {() => <ShopRoute open={SearchPage} />}
+                    </Route>
                     <Route path={"/events"} component={RedirectHome} />
                     <Route path={"/cart"}>
                       {() => <ShopRoute open={CartPage} />}

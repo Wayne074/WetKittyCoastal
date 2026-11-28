@@ -5,6 +5,7 @@ import type {
   Collection,
   Image,
   Product,
+  ProductSummary,
   ProductVariant,
 } from "@shared/commerce/types";
 import {
@@ -682,6 +683,125 @@ function mergeColorGroups(products: Product[]) {
 }
 
 /**
+ * Tees exist as two Printful products: the design on the front ("— Front")
+ * and the design on the back ("— Back"). The storefront shows them as one
+ * product with a "Print" option. Variant ids stay the real Printful sync
+ * variant ids and prices are untouched, so cart, checkout and fulfillment map
+ * exactly as before. Old member handles resolve (and 301) to the merged one.
+ */
+export const PRINT_OPTION = "Print";
+const PRINT_VALUES = { Front: "Front print", Back: "Back print" } as const;
+
+/** Printful product id -> merged storefront product id. */
+const PRODUCT_ALIASES = new Map<string, string>();
+
+export function productAlias(id: string) {
+  return PRODUCT_ALIASES.get(id) ?? id;
+}
+
+function baseTitle(title: string) {
+  return title.replace(/\s*—\s*(Front|Back)\s*$/i, "").trim();
+}
+
+function sideOf(title: string): "Front" | "Back" | null {
+  const match = title.match(/—\s*(Front|Back)\s*$/i);
+  if (!match) return null;
+  return match[1].toLowerCase() === "front" ? "Front" : "Back";
+}
+
+export function mergeFrontBackPairs(products: Product[]) {
+  const groups = new Map<string, { front?: Product; back?: Product }>();
+  for (const product of products) {
+    const side = sideOf(product.title);
+    if (!side) continue;
+    const key = baseTitle(product.title).toLowerCase();
+    const group = groups.get(key) ?? {};
+    const slot = side === "Front" ? "front" : "back";
+    // Keep the newest copy if Printful has the same side twice.
+    if (!group[slot] || Number(product.id) > Number(group[slot]!.id))
+      group[slot] = product;
+    groups.set(key, group);
+  }
+
+  const replace = new Map<string, Product>();
+  const drop = new Set<string>();
+  for (const { front, back } of Array.from(groups.values())) {
+    if (!front || !back) continue;
+    const title = baseTitle(front.title);
+    const tagVariants = (product: Product, side: "Front" | "Back") =>
+      product.variants.map(variant => ({
+        ...variant,
+        title: [PRINT_VALUES[side], variant.title].filter(Boolean).join(" / "),
+        selectedOptions: [
+          { name: PRINT_OPTION, value: PRINT_VALUES[side] },
+          ...variant.selectedOptions,
+        ],
+      }));
+    const backImages = back.images.map(image => ({
+      ...image,
+      altText: /^back of the\b/i.test(image.altText ?? "")
+        ? image.altText
+        : `Back of the tee, ${title}`,
+    }));
+    const backById = new Map(back.images.map((img, i) => [img.url, backImages[i]]));
+    const variants = [
+      ...tagVariants(front, "Front"),
+      ...tagVariants(back, "Back").map(variant => ({
+        ...variant,
+        image: variant.image
+          ? (backById.get(variant.image.url) ?? variant.image)
+          : variant.image,
+      })),
+    ];
+    const optionNames = [PRINT_OPTION];
+    for (const variant of variants)
+      for (const option of variant.selectedOptions)
+        if (!optionNames.includes(option.name)) optionNames.push(option.name);
+    const prices = variants
+      .map(v => Number.parseFloat(v.price.amount))
+      .filter(Number.isFinite);
+    const currency = front.priceRange.min.currencyCode;
+    const merged: Product = {
+      ...front,
+      title,
+      handle: `${slugify(title)}-${front.id}`,
+      description: front.description,
+      descriptionHtml: front.descriptionHtml,
+      tags: Array.from(new Set([...front.tags, ...back.tags])),
+      images: uniqueImages([
+        ...front.images.slice(0, 1),
+        ...backImages.slice(0, 1),
+        ...front.images.slice(1),
+        ...backImages.slice(1),
+      ]),
+      variants,
+      options: optionNames
+        .map(name => ({
+          name,
+          values: Array.from(
+            new Set(
+              variants
+                .map(v => v.selectedOptions.find(o => o.name === name)?.value)
+                .filter((value): value is string => Boolean(value))
+            )
+          ),
+        }))
+        .filter(option => option.values.length > 0),
+      priceRange: {
+        min: { amount: Math.min(...prices).toFixed(2), currencyCode: currency },
+        max: { amount: Math.max(...prices).toFixed(2), currencyCode: currency },
+      },
+    };
+    replace.set(front.id, merged);
+    drop.add(back.id);
+    PRODUCT_ALIASES.set(back.id, front.id);
+  }
+  return products
+    .filter(product => !drop.has(product.id))
+    .map(product => replace.get(product.id) ?? product);
+}
+
+/**
  * Printful occasionally ends up with the same product created twice (same
  * name). Show only the newest copy so the storefront never lists identical
  * cards side by side.
@@ -699,10 +819,9 @@ function dedupeByTitle(products: Product[]) {
   );
 }
 
-async function fetchCatalog(): Promise<Product[]> {
-  if (catalogCache && catalogCache.expiresAt > Date.now())
-    return catalogCache.products;
+let catalogInflight: Promise<Product[]> | null = null;
 
+async function loadCatalog(): Promise<Product[]> {
   const summaries = await printfulFetch<SyncProductSummary[]>(
     "/store/products?limit=100"
   );
@@ -711,8 +830,8 @@ async function fetchCatalog(): Promise<Product[]> {
   );
   const products: Product[] = [];
 
-  for (let index = 0; index < active.length; index += 5) {
-    const batch = active.slice(index, index + 5);
+  for (let index = 0; index < active.length; index += 8) {
+    const batch = active.slice(index, index + 8);
     const details = await Promise.all(
       batch.map(product =>
         printfulFetch<SyncProductDetail>(`/store/products/${product.id}`)
@@ -725,9 +844,74 @@ async function fetchCatalog(): Promise<Product[]> {
     );
   }
 
-  const unique = sortFeatured(dedupeByTitle(mergeColorGroups(products)));
+  const unique = sortFeatured(
+    dedupeByTitle(mergeFrontBackPairs(mergeColorGroups(products)))
+  );
   catalogCache = { expiresAt: Date.now() + CATALOG_CACHE_MS, products: unique };
+  catalogUpdatedAt = new Date();
   return unique;
+}
+
+/** When the catalog was last loaded from Printful (sitemap lastmod). */
+export let catalogUpdatedAt: Date | null = null;
+
+function refreshCatalog() {
+  if (!catalogInflight) {
+    catalogInflight = loadCatalog().finally(() => {
+      catalogInflight = null;
+    });
+  }
+  return catalogInflight;
+}
+
+/**
+ * Stale-while-revalidate: a warm cache answers immediately and refreshes in
+ * the background, so shoppers never wait on a cold Printful crawl after the
+ * first load. Concurrent cold requests share one crawl.
+ */
+async function fetchCatalog(): Promise<Product[]> {
+  if (catalogCache) {
+    if (catalogCache.expiresAt <= Date.now())
+      refreshCatalog().catch(err =>
+        console.error("[Printful] background refresh failed", err)
+      );
+    return catalogCache.products;
+  }
+  return refreshCatalog();
+}
+
+/** Start loading the catalog at boot so the first visitor doesn't wait. */
+export function warmCatalog(): Promise<Product[] | null> {
+  if (!isPrintfulConfigured()) return Promise.resolve(null);
+  return refreshCatalog().catch(err => {
+    console.error("[Printful] warm-up failed", err);
+    return null;
+  });
+}
+
+/** Catalog only if it is already loaded (never waits on Printful). */
+export function cachedCatalog(): Product[] | null {
+  return catalogCache?.products ?? null;
+}
+
+/** Catalog, or null if it can't be loaded within `ms`. */
+export async function catalogWithin(ms: number): Promise<Product[] | null> {
+  if (catalogCache) return fetchCatalog();
+  if (!isPrintfulConfigured()) return null;
+  return Promise.race([
+    refreshCatalog().catch(() => null),
+    new Promise<null>(resolve => setTimeout(() => resolve(null), ms)),
+  ]);
+}
+
+/** Find a product by handle, accepting older handles and merged member ids. */
+export function findProduct(catalog: Product[], handle: string) {
+  const exact = catalog.find(item => item.handle === handle);
+  if (exact) return exact;
+  const id = handle.match(/-(\d+)$/)?.[1];
+  if (!id) return undefined;
+  const target = productAlias(id);
+  return catalog.find(item => item.id === target);
 }
 
 export async function listProducts(
@@ -754,13 +938,57 @@ export async function listProducts(
   return filtered.slice(0, options.first ?? 100);
 }
 
+export function toSummary(product: Product): ProductSummary {
+  const optionValues = (pattern: RegExp) =>
+    product.options.find(option => pattern.test(option.name))?.values ?? [];
+  const available = product.variants.filter(v => v.availableForSale);
+  const lowest = [...(available.length ? available : product.variants)].sort(
+    (a, b) =>
+      Number.parseFloat(a.price.amount) - Number.parseFloat(b.price.amount)
+  )[0];
+  return {
+    id: product.id,
+    handle: product.handle,
+    title: product.title,
+    productType: product.productType,
+    tags: product.tags,
+    price: lowest?.price ?? product.priceRange.min,
+    compareAtPrice: lowest?.compareAtPrice ?? null,
+    images: product.images.slice(0, 8).map(image => ({
+      url: image.url,
+      altText: image.altText,
+    })),
+    colors: optionValues(/^colou?r$/i),
+    sizes: optionValues(/^size$/i),
+    availableForSale: available.length > 0,
+  };
+}
+
+/** Slim list for cards. `ids` keeps the given order and accepts merged ids. */
+export async function listProductSummaries(
+  options: { first?: number; collectionHandle?: string; ids?: string[] } = {}
+) {
+  if (options.ids?.length) {
+    const catalog = await fetchCatalog();
+    const seen = new Set<string>();
+    const picked: Product[] = [];
+    for (const id of options.ids) {
+      const target = productAlias(id);
+      const product = catalog.find(item => item.id === target);
+      if (product && !seen.has(product.id)) {
+        seen.add(product.id);
+        picked.push(product);
+      }
+    }
+    return picked.slice(0, options.first ?? 100).map(toSummary);
+  }
+  const products = await listProducts(options);
+  return products.map(toSummary);
+}
+
 export async function getProductByHandle(handle: string) {
   const catalog = await fetchCatalog();
-  // Accept older handles (pre-rename) by matching the trailing Printful id.
-  const id = handle.match(/-(\d+)$/)?.[1];
-  const product =
-    catalog.find(item => item.handle === handle) ??
-    (id ? catalog.find(item => item.id === id) : undefined);
+  const product = findProduct(catalog, handle);
   if (!product)
     throw new TRPCError({ code: "NOT_FOUND", message: "Product not found." });
   return product;

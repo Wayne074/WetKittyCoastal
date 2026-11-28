@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import viteConfig from "../../vite.config";
-import { injectHtmlSeo, sendIndexHtml } from "./seo";
+import { applyPageHead, injectHtmlSeo, resolvePageHead, sendAppHtml } from "./seo";
 
 export async function setupVite(app: Express, server: Server) {
   const serverOptions = {
@@ -39,8 +39,11 @@ export async function setupVite(app: Express, server: Server) {
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`
       );
-      const page = await vite.transformIndexHtml(url, injectHtmlSeo(template));
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      const [pathname, ...rest] = url.split("?");
+      const head = await resolvePageHead(pathname, rest.length ? `?${rest.join("?")}` : "");
+      if (head.redirect) return res.redirect(301, head.redirect);
+      const page = await vite.transformIndexHtml(url, applyPageHead(injectHtmlSeo(template), head));
+      res.status(head.status).set({ "Content-Type": "text/html" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -59,29 +62,29 @@ export function serveStatic(app: Express) {
     );
   }
 
-  // Founding Crew was retired; send old links home.
-  app.get(/^\/founding-crew\/?$/, (_req, res) => res.redirect(301, "/"));
+  // Hashed build assets never change; cache them for a year.
+  app.use(
+    "/assets",
+    express.static(path.join(distPath, "assets"), {
+      index: false,
+      immutable: true,
+      maxAge: "365d",
+    })
+  );
+  // Do not auto-serve index.html for "/": the HTML gets per-page head tags.
+  app.use(
+    express.static(distPath, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (/\.(webp|jpg|png|svg|ico|woff2?)$/i.test(filePath))
+          res.setHeader("Cache-Control", "public, max-age=604800");
+      },
+    })
+  );
 
-  // Do not auto-serve index.html for "/" — we inject SEO meta ourselves.
-  app.use(express.static(distPath, { index: false }));
-
-  // fall through to index.html if the file doesn't exist
+  // Everything else gets the app with the right status (404 for unknown
+  // pages/products), redirects (old handles, retired pages) and head tags.
   app.use("*", (req, res) => {
-    // Unknown URLs still get the app (which renders its 404 page), but with a
-    // real 404 status so search engines and monitors see it correctly.
-    const known = isKnownRoute(req.originalUrl.split("?")[0]);
-    sendIndexHtml(res, path.resolve(distPath, "index.html"), known ? 200 : 404);
+    void sendAppHtml(req, res, path.resolve(distPath, "index.html"));
   });
-}
-
-const KNOWN_ROUTES = [
-  /^\/$/,
-  /^\/collections\/[\w-]+\/?$/,
-  /^\/products\/[\w-]+\/?$/,
-  /^\/(community|cart|returns|about|faq|shipping|contact|privacy|terms|wishlist|events)\/?$/,
-  /^\/checkout\/success\/?$/,
-];
-
-function isKnownRoute(pathname: string) {
-  return KNOWN_ROUTES.some(route => route.test(pathname));
 }

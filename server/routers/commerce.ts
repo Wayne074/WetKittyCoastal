@@ -16,10 +16,11 @@ import {
   getProductByHandle,
   listCollections,
   listProducts,
+  listProductSummaries,
   removeCartLines,
   updateCartLines,
 } from "../_core/printful";
-import { createCheckoutSession } from "../_core/stripe";
+import { createCheckoutSession, getCheckoutSummary } from "../_core/stripe";
 import { publicProcedure, router } from "../_core/trpc";
 
 const cartLineInputSchema = z.object({
@@ -47,10 +48,36 @@ export const commerceRouter = router({
       .query(async ({ input }) => {
         return listProducts(input ?? {});
       }),
+    /** Slim card data (a few KB) instead of the full variant catalog. */
+    summary: publicProcedure
+      .input(
+        z
+          .object({
+            first: z.number().int().min(1).max(100).optional(),
+            collectionHandle: z.string().min(1).optional(),
+            ids: z.array(z.string().regex(/^\d+$/)).max(50).optional(),
+          })
+          .optional()
+      )
+      .query(async ({ input }) => {
+        return listProductSummaries(input ?? {});
+      }),
     byHandle: publicProcedure
       .input(z.object({ handle: z.string().min(1) }))
       .query(async ({ input }) => {
         return getProductByHandle(input.handle);
+      }),
+  }),
+  checkout: router({
+    /** Read-only: confirms a Stripe Checkout session for the success page. */
+    session: publicProcedure
+      .input(
+        z.object({
+          sessionId: z.string().regex(/^cs_(live|test)_[A-Za-z0-9]{10,200}$/),
+        })
+      )
+      .query(async ({ input }) => {
+        return getCheckoutSummary(input.sessionId);
       }),
   }),
   collections: router({

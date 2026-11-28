@@ -1,14 +1,19 @@
-import { SHIPPING_SUMMARY, setPageMeta } from "@/const";
+import { setPageMeta } from "@/const";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Heart,
   Share2,
   ShoppingBag,
   ChevronRight,
   Truck,
   Shield,
+  Ruler,
+  Gift,
 } from "lucide-react";
-import { useRoute, useSearch } from "wouter";
+import { Link, useRoute, useSearch } from "wouter";
+import SmartImage from "@/components/SmartImage";
+import { sizeGuideKey } from "@shared/commerce/sizeGuide";
+import { trackAddToCart, trackViewItem } from "@/lib/analytics";
+import { holidayNote } from "@/lib/holiday";
 import { customerDescription } from "@shared/commerce/copy";
 import { trpc } from "@/lib/trpc";
 import { useCart } from "@/contexts/CartContext";
@@ -22,7 +27,7 @@ export default function ProductDetail() {
   const club = new URLSearchParams(search).get("club");
   const [selection, setSelection] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [needsPick, setNeedsPick] = useState(false);
   const [imageIndex, setImageIndex] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
 
@@ -40,65 +45,100 @@ export default function ProductDetail() {
         : club === "men"
           ? false
           : product.productType === "women";
+    const print = selection.Print;
     return customerDescription({
       title: product.title,
-      backPrint: /\bback\b/i.test(product.title),
+      backPrint: print ? /back/i.test(print) : /\bback\b/i.test(product.title),
       womensCut: voice,
     });
-  }, [product, club]);
+  }, [product, club, selection.Print]);
 
   useEffect(() => {
     if (!product) return;
     setPageMeta(
       `${product.title} | Wet Kitty Coastal`,
-      `${description} ${SHIPPING_SUMMARY}`,
+      /business days/i.test(description)
+        ? description
+        : `${description} Made to order; arrives in about 5–12 business days.`,
       product.images?.[0]?.url
     );
-  }, [product?.id, description]);
+  }, [product?.id]);
 
-  // Reset the option selection to the first available variant per product.
+  // GA4 view_item, once per product.
+  useEffect(() => {
+    if (!product) return;
+    trackViewItem(
+      {
+        item_id: product.id,
+        item_name: product.title,
+        item_category: product.productType ?? undefined,
+        price: Number.parseFloat(product.priceRange.min.amount),
+      },
+      product.priceRange.min.currencyCode
+    );
+  }, [product?.id]);
+
+  // Preselect the first available variant's color/print, but never the size:
+  // the shopper has to pick a size before adding to the cart.
   useEffect(() => {
     if (!product) return;
     const first =
       product.variants.find(v => v.availableForSale) ?? product.variants[0];
     setSelection(
       Object.fromEntries(
-        (first?.selectedOptions ?? []).map(o => [o.name, String(o.value)])
+        (first?.selectedOptions ?? [])
+          .filter(o => !/^size$/i.test(o.name))
+          .map(o => [o.name, String(o.value)])
       )
     );
+    setNeedsPick(false);
     setImageIndex(0);
     setImageFailed(false);
   }, [product?.id]);
 
+  /** Exact variant for the current picks, or undefined until all are chosen. */
   const variant = useMemo(() => {
     if (!product) return undefined;
-    return (
-      product.variants.find(v =>
-        v.selectedOptions.every(o => selection[o.name] === String(o.value))
-      ) ?? product.variants[0]
+    return product.variants.find(v =>
+      v.selectedOptions.every(o => selection[o.name] === String(o.value))
     );
+  }, [product, selection]);
+
+  const missingOptions = useMemo(() => {
+    if (!product) return [] as string[];
+    return (product.options || [])
+      .filter(option => option.values.length > 1 && !selection[option.name])
+      .map(option => option.name);
   }, [product, selection]);
 
   const chooseOption = (name: string, value: string) => {
     if (!product) return;
     const next = { ...selection, [name]: value };
-    const exact = product.variants.find(v =>
-      v.selectedOptions.every(o => next[o.name] === String(o.value))
+    setNeedsPick(false);
+    // Keep the picks that still form a real variant with the new value;
+    // drop the ones that don't (the shopper re-picks them).
+    const compatible = (picks: Record<string, string>) =>
+      product.variants.some(
+        v =>
+          v.availableForSale &&
+          Object.entries(picks).every(([key, val]) =>
+            v.selectedOptions.some(o => o.name === key && String(o.value) === val)
+          )
+      );
+    let picks: Record<string, string> = { [name]: value };
+    for (const [key, val] of Object.entries(next)) {
+      if (key === name) continue;
+      const trial = { ...picks, [key]: val };
+      if (compatible(trial)) picks = trial;
+    }
+    setSelection(picks);
+    const match = product.variants.find(v =>
+      Object.entries(picks).every(([key, val]) =>
+        v.selectedOptions.some(o => o.name === key && String(o.value) === val)
+      )
     );
-    const fallback =
-      exact ??
-      product.variants.find(v =>
-        v.selectedOptions.some(
-          o => o.name === name && String(o.value) === value
-        )
-      );
-    if (fallback) {
-      setSelection(
-        Object.fromEntries(
-          fallback.selectedOptions.map(o => [o.name, String(o.value)])
-        )
-      );
-      const imageUrl = fallback.image?.url;
+    if (match && name !== "Size") {
+      const imageUrl = match.image?.url;
       const idx = imageUrl
         ? (product.images || []).findIndex(img => img.url === imageUrl)
         : -1;
@@ -156,9 +196,24 @@ export default function ProductDetail() {
   const currentImage = images[imageIndex];
 
   const handleAddToCart = async () => {
+    if (!variant || missingOptions.length) {
+      setNeedsPick(true);
+      return;
+    }
     if (variant) {
       try {
         await addItem(variant.id, quantity);
+        trackAddToCart(
+          {
+            item_id: variant.id,
+            item_name: product.title,
+            item_variant: variant.title,
+            item_category: product.productType ?? undefined,
+            price: Number.parseFloat(variant.price.amount),
+            quantity,
+          },
+          variant.price.currencyCode
+        );
         toast.success(`Added ${quantity} to cart!`);
       } catch (error) {
         toast.error(
@@ -170,10 +225,22 @@ export default function ProductDetail() {
     }
   };
 
-  const handleToggleWishlist = () => {
-    setIsWishlisted(!isWishlisted);
-    toast.success(isWishlisted ? "Removed from wishlist" : "Added to wishlist");
+  const handleShare = async () => {
+    const url = `https://wetkittycoastal.com/products/${product.handle}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: product.title, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success("Link copied");
+    } catch {
+      // share sheet dismissed
+    }
   };
+  const guideKey = sizeGuideKey(product.title);
+  const holiday = holidayNote();
+  const shownPrice = variant?.price ?? product.priceRange.min;
 
   return (
     <div className="min-h-screen">
@@ -211,15 +278,16 @@ export default function ProductDetail() {
               }}
             >
               {currentImage && !imageFailed ? (
-                <img
-                  src={currentImage.url}
+                <SmartImage
+                  urls={[
+                    currentImage.url,
+                    ...images.filter((_, i) => i !== imageIndex).map(img => img.url),
+                  ]}
                   alt={currentImage.altText || product.title}
+                  width={800}
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  priority={imageIndex === 0}
                   className="w-full h-full object-contain"
-                  onError={() => {
-                    if (imageIndex + 1 < images.length)
-                      setImageIndex(imageIndex + 1);
-                    else setImageFailed(true);
-                  }}
                 />
               ) : (
                 <span
@@ -241,7 +309,10 @@ export default function ProductDetail() {
                 {images.map((img: any, idx: number) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => setImageIndex(idx)}
+                    aria-label={`Show image ${idx + 1} of ${images.length}`}
+                    aria-pressed={idx === imageIndex}
                     className="w-16 h-16 rounded-lg overflow-hidden flex-shrink-0 transition-all duration-200"
                     style={{
                       border:
@@ -251,9 +322,10 @@ export default function ProductDetail() {
                       opacity: idx === imageIndex ? 1 : 0.6,
                     }}
                   >
-                    <img
-                      src={img.url}
-                      alt={img.altText || `${product.title} view ${idx + 1}`}
+                    <SmartImage
+                      urls={[img.url]}
+                      alt=""
+                      width={160}
                       className="w-full h-full object-contain bg-white"
                     />
                   </button>
@@ -283,7 +355,7 @@ export default function ProductDetail() {
                 className="text-2xl font-bold"
                 style={{ color: "var(--teal)" }}
               >
-                ${variant?.price.amount}
+                ${shownPrice.amount}
               </span>
               {variant?.compareAtPrice && (
                 <span className="text-base text-muted-foreground line-through">
@@ -296,7 +368,7 @@ export default function ProductDetail() {
                 </span>
               )}
               <span className="text-xs text-muted-foreground uppercase">
-                {variant?.price.currencyCode}
+                {shownPrice.currencyCode}
               </span>
             </div>
 
@@ -309,15 +381,38 @@ export default function ProductDetail() {
             {(product.options || [])
               .filter(option => option.values.length > 1)
               .map(option => (
-                <div className="mb-6" key={option.name}>
-                  <label className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground mb-3 block">
-                    {option.name}
-                    {selection[option.name] ? (
-                      <span className="ml-2 normal-case tracking-normal text-foreground/80">
-                        {selection[option.name]}
-                      </span>
+                <div
+                  className="mb-6"
+                  key={option.name}
+                  role="group"
+                  aria-labelledby={`opt-${option.name}`}
+                >
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <span
+                      id={`opt-${option.name}`}
+                      className="text-[10px] font-bold tracking-[0.2em] uppercase text-muted-foreground block"
+                    >
+                      {option.name}
+                      {selection[option.name] ? (
+                        <span className="ml-2 normal-case tracking-normal text-foreground/80">
+                          {selection[option.name]}
+                        </span>
+                      ) : /^size$/i.test(option.name) ? (
+                        <span className="ml-2 normal-case tracking-normal text-foreground/80">
+                          Select a size
+                        </span>
+                      ) : null}
+                    </span>
+                    {/^size$/i.test(option.name) && guideKey ? (
+                      <Link
+                        href={`/size-guide#${guideKey}`}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal underline underline-offset-2"
+                      >
+                        <Ruler className="h-3.5 w-3.5" aria-hidden="true" />
+                        Size guide
+                      </Link>
                     ) : null}
-                  </label>
+                  </div>
                   <div className="flex gap-2 flex-wrap">
                     {option.values.map(value => {
                       const active = selection[option.name] === value;
@@ -363,17 +458,25 @@ export default function ProductDetail() {
               </label>
               <div className="flex items-center gap-1 mb-5">
                 <button
+                  type="button"
+                  aria-label="Decrease quantity"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="w-10 h-10 rounded-lg border border-border flex items-center justify-center hover:bg-muted transition-colors text-foreground"
+                  className="w-11 h-11 rounded-lg border border-border flex items-center justify-center hover:bg-muted transition-colors text-foreground"
                 >
                   −
                 </button>
-                <span className="w-12 h-10 flex items-center justify-center font-bold text-foreground">
+                <span
+                  className="w-12 h-11 flex items-center justify-center font-bold text-foreground"
+                  aria-live="polite"
+                  aria-label={`Quantity ${quantity}`}
+                >
                   {quantity}
                 </span>
                 <button
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="w-10 h-10 rounded-lg border border-border flex items-center justify-center hover:bg-muted transition-colors text-foreground"
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() => setQuantity(Math.min(99, quantity + 1))}
+                  className="w-11 h-11 rounded-lg border border-border flex items-center justify-center hover:bg-muted transition-colors text-foreground"
                 >
                   +
                 </button>
@@ -381,38 +484,28 @@ export default function ProductDetail() {
 
               <div className="flex gap-3">
                 <button
+                  type="button"
                   onClick={handleAddToCart}
+                  aria-describedby={needsPick ? "pick-hint" : undefined}
                   className="btn btn-primary flex-1"
                 >
-                  <ShoppingBag className="w-4 h-4 mr-2" />
+                  <ShoppingBag className="w-4 h-4 mr-2" aria-hidden="true" />
                   Add to Cart
                 </button>
                 <button
-                  onClick={handleToggleWishlist}
-                  className="w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-200"
-                  style={{
-                    border: isWishlisted
-                      ? "2px solid var(--teal)"
-                      : "1px solid var(--border)",
-                    background: isWishlisted
-                      ? "rgba(21, 154, 153, 0.06)"
-                      : "transparent",
-                  }}
+                  type="button"
+                  onClick={handleShare}
+                  aria-label={`Share ${product.title}`}
+                  className="w-12 h-12 rounded-xl flex items-center justify-center border border-border hover:bg-muted transition-colors"
                 >
-                  <Heart
-                    className="w-5 h-5 transition-colors"
-                    style={{
-                      color: isWishlisted
-                        ? "var(--teal)"
-                        : "var(--muted-foreground)",
-                    }}
-                    fill={isWishlisted ? "var(--teal)" : "none"}
-                  />
-                </button>
-                <button className="w-12 h-12 rounded-xl flex items-center justify-center border border-border hover:bg-muted transition-colors">
-                  <Share2 className="w-4 h-4 text-muted-foreground" />
+                  <Share2 className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
                 </button>
               </div>
+              {needsPick && missingOptions.length > 0 ? (
+                <p id="pick-hint" role="alert" className="mt-3 text-sm font-semibold text-[#9a2b1f]">
+                  Please select a {missingOptions.map(o => o.toLowerCase()).join(" and ")} first.
+                </p>
+              ) : null}
             </div>
 
             {/* Trust Signals */}
@@ -426,6 +519,7 @@ export default function ProductDetail() {
                   icon: Shield,
                   text: "Made to order just for you. Arrives in about 5–12 business days",
                 },
+                ...(holiday ? [{ icon: Gift, text: holiday }] : []),
               ].map(({ icon: Icon, text }) => (
                 <div
                   key={text}
@@ -455,13 +549,13 @@ export default function ProductDetail() {
               "@type": "Product",
               name: product.title,
               description,
-              url: typeof window !== "undefined" ? window.location.href : undefined,
+              url: `https://wetkittycoastal.com/products/${product.handle}`,
               image: images.map((img: any) => img.url),
-              brand: { "@type": "Brand", name: "Wet Kitty" },
+              brand: { "@type": "Brand", name: "Wet Kitty Coastal" },
               offers: {
                 "@type": "Offer",
-                price: variant?.price.amount,
-                priceCurrency: variant?.price.currencyCode || "USD",
+                price: shownPrice.amount,
+                priceCurrency: shownPrice.currencyCode || "USD",
                 availability: "https://schema.org/InStock",
                 seller: { "@type": "Organization", name: "Wet Kitty Coastal" },
               },

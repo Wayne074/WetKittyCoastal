@@ -1,12 +1,14 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { ArrowRight, Bike, Mail, Sparkles, Star, Waves } from "lucide-react";
-import { setPageMeta } from "@/const";
+import { SUPPORT_EMAIL, setPageMeta } from "@/const";
 import { trpc } from "@/lib/trpc";
 import { cardImageUrls } from "@shared/commerce/featured";
-import type { Product } from "@shared/commerce/types";
-import { compareAtForLowest } from "@shared/commerce/sale";
+import type { ProductSummary } from "@shared/commerce/types";
 import { toast } from "sonner";
+import SmartImage from "@/components/SmartImage";
+import { responsiveImage } from "@/lib/images";
+import { holidayNote } from "@/lib/holiday";
 
 /**
  * Designed storefront homepage. Real HTML sections over separate image
@@ -46,7 +48,7 @@ const collectionCards = [
 ];
 
 const FIRST_DROP_IDS = [
-  "475065897",
+  "476306159", // Salty Soul raglan (front print leads; back print is an option)
   "475058494",
   "475066883",
   "475048514",
@@ -87,11 +89,12 @@ export default function Home() {
   return (
     <div className="wk-home">
       <Hero />
+      <HolidayStrip />
       <Collections />
       <Pillars />
       <FirstDrop />
       <LifestyleBand />
-      <CrewCTA />
+      <NewsletterCTA />
       <style>{styles}</style>
     </div>
   );
@@ -103,7 +106,11 @@ function Hero() {
       <section className="wk-hero" aria-label="Wet Kitty Coastal">
         <img
           className="wk-hero-art"
-          src={HERO_SRC}
+          src={responsiveImage(HERO_SRC, 1280).src}
+          srcSet={responsiveImage(HERO_SRC, 1280).srcSet}
+          sizes="100vw"
+          fetchPriority="high"
+          decoding="async"
           width={1672}
           height={941}
           alt="A tiki beach bar at sunset, a cat surfboard, a turquoise chair, and a black motorcycle on the sand."
@@ -140,7 +147,14 @@ function Collections() {
         {collectionCards.map(card => (
           <Link key={card.title} href={card.href}>
             <article className="wk-collection-card">
-              <img src={card.image} alt={card.alt} />
+              <img
+                src={responsiveImage(card.image, 640).src}
+                srcSet={responsiveImage(card.image, 640).srcSet}
+                sizes="(min-width: 768px) 25vw, 50vw"
+                loading="lazy"
+                decoding="async"
+                alt={card.alt}
+              />
               <div className="wk-card-shade" />
               <div className="wk-card-copy">
                 <h3>{card.title}</h3>
@@ -180,42 +194,66 @@ function Pillars() {
   );
 }
 
-function colorValues(product: Product) {
-  const option = product.options.find(item => /color|colour/i.test(item.name));
-  return (option?.values ?? []).slice(0, 4);
+function HolidayStrip() {
+  const note = holidayNote();
+  if (!note) return null;
+  return (
+    <p className="wk-holiday" role="note">
+      {note}
+    </p>
+  );
 }
 
 function FirstDrop() {
-  const { data: products = [], isLoading, isError } = trpc.commerce.products.list.useQuery({
-    first: 80,
-  });
-  const byId = new Map(products.map(product => [product.id, product]));
-  const shown = FIRST_DROP_IDS.map(id => byId.get(id)).filter((product): product is Product => Boolean(product));
+  const {
+    data: products = [],
+    isLoading,
+    isError,
+    refetch,
+    isFetching,
+  } = trpc.commerce.products.summary.useQuery({ ids: FIRST_DROP_IDS });
+  const shown: ProductSummary[] = products.slice(0, 6);
 
   return (
     <section className="wk-section wk-section-tight">
       <div className="wk-heading">
         <h2>First Drop</h2>
       </div>
-      {shown.length ? (
+      {isLoading ? (
+        <div className="wk-product-grid" aria-busy="true" aria-label="Loading the drop">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className="wk-product-card">
+              <div className="wk-product-image wk-skeleton" />
+              <div className="wk-skeleton wk-skeleton-line" />
+              <div className="wk-skeleton wk-skeleton-line wk-skeleton-short" />
+            </div>
+          ))}
+        </div>
+      ) : shown.length ? (
         <div className="wk-product-grid">
           {shown.map((product, index) => {
-            const image = cardImageUrls(product.images, index)[0];
-            const price = Number.parseFloat(product.priceRange.min.amount).toFixed(2);
-            const was = compareAtForLowest(product.variants);
-            const colors = colorValues(product);
+            const images = cardImageUrls(product.images, index);
+            const price = Number.parseFloat(product.price.amount).toFixed(2);
+            const was = product.compareAtPrice?.amount;
+            const colors = product.colors.slice(0, 4);
             return (
-              <Link key={product.id} href={`/products/${product.handle}`}>
+              <Link key={product.id} href={`/products/${product.handle}`} className="wk-product-link">
                 <article className="wk-product-card">
                   <div className="wk-product-image">
-                    {image ? <img src={image} alt={product.title} /> : null}
+                    <SmartImage
+                      urls={images.slice(0, 3)}
+                      alt={product.title}
+                      width={400}
+                      sizes="(min-width: 768px) 16vw, 50vw"
+                      loading="eager"
+                    />
                   </div>
                   <h3>{product.title}</h3>
                   <p>
                     ${price}
                     {was ? (
                       <s style={{ marginLeft: "0.5em", opacity: 0.6, fontWeight: 400 }}>
-                        ${was}
+                        ${Number.parseFloat(was).toFixed(2)}
                       </s>
                     ) : null}
                   </p>
@@ -236,10 +274,24 @@ function FirstDrop() {
           })}
         </div>
       ) : (
-        <p className="wk-empty">
-          {isLoading ? "Loading the drop…" : isError ? "The catalog is not available right now." : "New gear is on the way."}
-        </p>
+        <div className="wk-empty">
+          {isError ? (
+            <>
+              <p>The drop didn&apos;t load.</p>
+              <button type="button" className="wk-retry" onClick={() => refetch()} disabled={isFetching}>
+                {isFetching ? "Trying again…" : "Try again"}
+              </button>
+            </>
+          ) : (
+            <p>New gear is on the way.</p>
+          )}
+        </div>
       )}
+      <div className="wk-hero-ctas" style={{ marginTop: "1.25rem" }}>
+        <Link href="/collections/apparel" className="wk-hero-btn">
+          Shop everything
+        </Link>
+      </div>
     </section>
   );
 }
@@ -247,26 +299,42 @@ function FirstDrop() {
 function LifestyleBand() {
   return (
     <section className="wk-lifestyle" aria-label="Wet Kitty lifestyle">
-      <img src={lifestylePhotos[0].src} alt={lifestylePhotos[0].alt} />
-      <img src={lifestylePhotos[1].src} alt={lifestylePhotos[1].alt} />
+      <LifeImg index={0} />
+      <LifeImg index={1} />
       <div className="wk-life-center">
         <p>SAME SAND.</p>
         <p>DIFFERENT BREED.</p>
       </div>
-      <img src={lifestylePhotos[2].src} alt={lifestylePhotos[2].alt} />
-      <img src={lifestylePhotos[3].src} alt={lifestylePhotos[3].alt} />
+      <LifeImg index={2} />
+      <LifeImg index={3} />
     </section>
   );
 }
 
-function CrewCTA() {
+function LifeImg({ index }: { index: number }) {
+  const photo = lifestylePhotos[index];
+  const { src, srcSet } = responsiveImage(photo.src, 640);
+  return (
+    <img
+      src={src}
+      srcSet={srcSet}
+      sizes="(min-width: 768px) 20vw, 50vw"
+      loading="lazy"
+      decoding="async"
+      alt={photo.alt}
+    />
+  );
+}
+
+function NewsletterCTA() {
   const [email, setEmail] = useState("");
   const subscribeMutation = trpc.features.newsletter.subscribe.useMutation({
     onSuccess: () => {
-      toast.success("Welcome to the Crew!");
+      toast.success("You're on the list. We'll email you when new designs drop.");
       setEmail("");
     },
-    onError: () => toast.error("Newsletter signup is not connected yet."),
+    onError: () =>
+      toast.error(`Signup didn't go through. Try again, or email ${SUPPORT_EMAIL}.`),
   });
 
   const submit = (e: FormEvent) => {
@@ -278,8 +346,8 @@ function CrewCTA() {
   return (
     <section className="wk-crew">
       <div>
-        <h2>Join the Crew</h2>
-        <p>Get first access to new drops, exclusive offers, and upcoming rallies &amp; events.</p>
+        <h2>Get New Drops by Email</h2>
+        <p>Be the first to know when new designs drop. Just new gear, no spam. Unsubscribe anytime.</p>
       </div>
       <form onSubmit={submit}>
         <Mail size={18} aria-hidden="true" />
@@ -292,7 +360,7 @@ function CrewCTA() {
           aria-label="Email address"
         />
         <button type="submit" disabled={subscribeMutation.isPending}>
-          {subscribeMutation.isPending ? "Sending…" : "Sign Me Up"}
+          {subscribeMutation.isPending ? "Sending…" : "Sign Up"}
         </button>
       </form>
     </section>
@@ -300,6 +368,31 @@ function CrewCTA() {
 }
 
 const styles = `
+.wk-holiday {
+  margin: 0;
+  padding: 0.7rem 1rem;
+  text-align: center;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  background: #0b3c42;
+  color: #f6f0e5;
+}
+.wk-product-link { display: block; color: inherit; text-decoration: none; }
+.wk-product-image img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wk-skeleton { background: #e6dece; animation: wk-pulse 1.4s ease-in-out infinite; border-radius: 6px; }
+.wk-skeleton-line { height: 0.9rem; margin-top: 0.55rem; width: 80%; }
+.wk-skeleton-short { width: 40%; }
+@keyframes wk-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+.wk-retry {
+  margin-top: 0.75rem;
+  min-height: 44px;
+  padding: 0.55rem 1.2rem;
+  border-radius: 999px;
+  background: #071014;
+  color: #f6f0e5;
+  font-weight: 700;
+}
 .wk-home {
   --ink: #070d19;
   --cream: #f6f0e5;

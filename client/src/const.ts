@@ -1,25 +1,7 @@
 export { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
 
-/**
- * Soft-close merch shop / catalog / cart.
- * Flip to `true` when products & graphics are ready — Printful data stays intact.
- */
-const SHOP_PUBLIC = true;
-
-// Private preview: visiting any page with ?preview=wkcrew26 unlocks the full shop
-// for that browser tab session (for QA while the public site shows Coming Soon).
-function previewUnlocked(): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    const q = new URLSearchParams(window.location.search);
-    if (q.get("preview") === "wkcrew26") sessionStorage.setItem("wk-preview", "1");
-    return sessionStorage.getItem("wk-preview") === "1";
-  } catch {
-    return false;
-  }
-}
-
-export const SHOP_OPEN = SHOP_PUBLIC || previewUnlocked();
+/** The shop is live. (The old private-preview unlock was removed.) */
+export const SHOP_OPEN = true;
 
 // Generate login URL at runtime so redirect URI reflects the current origin.
 export const getLoginUrl = () => {
@@ -99,11 +81,4 @@ export function setPageMeta(title: string, description?: string, image?: string)
     set('meta[property="og:image"]', "property", "og:image", img);
     set('meta[name="twitter:image"]', "name", "twitter:image", img);
   }
-}
-
-/** Web-sized image (resized WebP via an image CDN); falls back to the original on error. */
-export function webImage(url: string | undefined | null, width = 600) {
-  if (!url) return "";
-  if (!/^https:\/\/files\.cdn\.printful\.com\//.test(url)) return url;
-  return `https://wsrv.nl/?url=${encodeURIComponent(url)}&w=${width}&output=webp&q=82`;
 }

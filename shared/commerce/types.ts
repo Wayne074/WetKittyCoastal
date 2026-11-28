@@ -96,3 +96,21 @@ export type Cart = {
   subtotal: Money;
   total: Money;
 };
+
+/** Slim product card data for grids, search and the homepage. */
+export type ProductSummary = {
+  id: string;
+  handle: string;
+  title: string;
+  productType: string | null;
+  tags: string[];
+  /** Lowest current price. */
+  price: Money;
+  /** Original price for the lowest-priced variant when on sale. */
+  compareAtPrice: Money | null;
+  /** Gallery images (capped) so the card can pick its lead shot. */
+  images: Image[];
+  colors: string[];
+  sizes: string[];
+  availableForSale: boolean;
+};

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Menu, Moon, ShoppingBag, Sun, X } from "lucide-react";
+import { Menu, Moon, Search, ShoppingBag, Sun, X } from "lucide-react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useCart } from "@/contexts/CartContext";
 import { SHOP_OPEN } from "@/const";
@@ -10,6 +10,7 @@ const NAV = [
   { label: "Home", href: "/" },
   { label: "Men", href: "/collections/men" },
   { label: "Women", href: "/collections/women" },
+  { label: "Hoodies", href: "/collections/hoodies" },
   { label: "Accessories", href: "/collections/accessories" },
   { label: "About", href: "/about" },
 ];
@@ -60,7 +61,11 @@ export default function Header() {
           <div className="flex items-center justify-between gap-3 h-[64px] md:h-[84px]">
             <Link href="/" className="flex items-center shrink-0" aria-label="Wet Kitty Coastal home">
               <img
-                src="/images/brand/wet-kitty-mark.png"
+                src="/images/brand/wet-kitty-mark-160.webp"
+                srcSet="/images/brand/wet-kitty-mark-160.webp 160w, /images/brand/wet-kitty-mark-320.webp 320w"
+                sizes="64px"
+                width={64}
+                height={64}
                 alt="Wet Kitty Coastal"
                 className="h-12 md:h-16 w-auto"
               />
@@ -81,16 +86,24 @@ export default function Header() {
             </nav>
 
             <div className="flex items-center gap-1 shrink-0">
+              <Link
+                href="/search"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
+                aria-label="Search products"
+              >
+                <Search className="w-[18px] h-[18px]" aria-hidden="true" />
+              </Link>
               <button
+                type="button"
                 onClick={toggleTheme}
-                className="p-2.5 rounded-lg hover:bg-white/10 transition-colors"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
                 aria-label="Toggle theme"
               >
                 {theme === "dark" ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
               </button>
               <Link
                 href="/cart"
-                className="p-2.5 rounded-lg hover:bg-white/10 transition-colors relative"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10 transition-colors relative"
                 aria-label={`Shopping cart${itemCount ? `, ${itemCount} items` : ""}`}
               >
                 <ShoppingBag className="w-[18px] h-[18px]" />
@@ -105,8 +118,9 @@ export default function Header() {
               </Link>
 
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="xl:hidden p-2.5 rounded-lg hover:bg-white/10 transition-colors"
+                className="xl:hidden inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg hover:bg-white/10 transition-colors"
                 aria-label="Toggle menu"
                 aria-expanded={mobileMenuOpen}
               >

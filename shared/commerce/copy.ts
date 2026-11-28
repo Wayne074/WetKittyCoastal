@@ -15,7 +15,7 @@ function lifeLine(title: string, hers: boolean) {
   if (/letterman|varsity|jacket/.test(t)) {
     return hers
       ? "Gulf air turns cool, the bikes line up outside the bar, and she rides home in the jacket she isn't giving back."
-      : "Cool Gulf nights, chrome still warm from the coast road, and the long way home with the crew. Wear your colors.";
+      : "Cool Gulf nights, chrome still warm from the coast road, and the long way home with your people. Wear your colors.";
   }
   if (/yacht|rod club/.test(t)) {
     return hers
@@ -75,7 +75,7 @@ function lifeLine(title: string, hers: boolean) {
     return "Sand, salt, and a spot on the beach that is yours until the light goes.";
   }
   if (/flag/.test(t)) {
-    return "Hang it at the dock, the garage, the porch. The crew knows whose place it is.";
+    return "Hang it at the dock, the garage, the porch. Your people know whose place it is.";
   }
   if (/dress/.test(t)) {
     return "Beach day to night out, one piece. Water, lights, and a look you wore on purpose.";

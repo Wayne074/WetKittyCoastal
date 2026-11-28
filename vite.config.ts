@@ -150,7 +150,12 @@ function vitePluginManusDebugCollector(): Plugin {
   };
 }
 
-const plugins = [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
+// Builder/editor plugins (source locations, preview bridge, debug log
+// collector) are dev-only. Production builds ship just the app.
+const isProductionBuild = process.env.NODE_ENV === "production" || process.argv.includes("build");
+const plugins = isProductionBuild
+  ? [react(), tailwindcss()]
+  : [react(), tailwindcss(), jsxLocPlugin(), vitePluginManusRuntime(), vitePluginManusDebugCollector()];
 
 export default defineConfig({
   plugins,
