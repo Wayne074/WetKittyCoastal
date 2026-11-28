@@ -88,7 +88,7 @@ export default function PostcardProductCard({
 
           {/* Card footer — the "postcard" feel */}
           <div className="p-4 bg-card border-t border-border/50">
-            <h3
+            <h2
               className="text-sm font-bold text-foreground mb-1 min-h-[3.75rem] leading-5 break-words group-hover:text-teal transition-colors duration-300"
               style={{
                 fontFamily: "var(--font-display)",
@@ -96,7 +96,7 @@ export default function PostcardProductCard({
               }}
             >
               {title}
-            </h3>
+            </h2>
             <div className="flex items-center gap-2">
               <span className="text-base font-bold text-foreground">
                 ${price}

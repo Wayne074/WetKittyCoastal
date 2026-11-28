@@ -232,6 +232,7 @@ export default function CollectionPage({
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-muted-foreground" />
               <select
+                aria-label="Sort products"
                 value={sortBy}
                 onChange={e => setSortBy(e.target.value)}
                 className="text-sm font-medium bg-transparent border-none text-foreground focus:outline-none cursor-pointer"

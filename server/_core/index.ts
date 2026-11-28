@@ -34,7 +34,6 @@ function canonicalHostRedirect(): express.RequestHandler {
       .split(",")[0]
       .trim()
       .toLowerCase();
-    res.setHeader("X-WK-Edge", `${proto || "none"}`);
     const isOurs = host === CANONICAL_HOST || host === `www.${CANONICAL_HOST}`;
     if (!isOurs) return next();
     const toApex = host === `www.${CANONICAL_HOST}`;
@@ -48,9 +47,9 @@ function canonicalHostRedirect(): express.RequestHandler {
   };
 }
 
-// Turned on once the proxy is confirmed to send x-forwarded-proto=https for
-// https requests (otherwise an https redirect could loop).
-const HTTPS_REDIRECT_ENABLED = false;
+// The Hostinger edge sends x-forwarded-proto=https for https requests (verified
+// live), so redirecting only when it says "http" cannot loop.
+const HTTPS_REDIRECT_ENABLED = true;
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {

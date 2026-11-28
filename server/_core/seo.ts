@@ -109,7 +109,6 @@ export function robotsTxt(): string {
     "User-agent: *",
     "Allow: /",
     "Disallow: /api/",
-    "Disallow: /img",
     "Disallow: /cart",
     "Disallow: /checkout",
     "Disallow: /search",

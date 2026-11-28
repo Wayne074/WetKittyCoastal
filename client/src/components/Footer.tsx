@@ -61,9 +61,9 @@ export default function Footer() {
 
           {columns.map(column => (
             <div key={column.title} className="lg:col-span-2">
-              <h4 className="text-xs font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "#e7c56a" }}>
+              <h2 className="text-xs font-bold uppercase tracking-[0.18em] mb-4 font-sans" style={{ color: "#e7c56a" }}>
                 {column.title}
-              </h4>
+              </h2>
               <nav className="flex flex-col gap-2.5">
                 {column.links.map(item => (
                   <Link
@@ -80,9 +80,9 @@ export default function Footer() {
           ))}
 
           <div className="lg:col-span-2">
-            <h4 className="text-xs font-bold uppercase tracking-[0.18em] mb-4" style={{ color: "#e7c56a" }}>
+            <h2 className="text-xs font-bold uppercase tracking-[0.18em] mb-4 font-sans" style={{ color: "#e7c56a" }}>
               Follow the Tide
-            </h4>
+            </h2>
             <nav className="flex flex-col gap-2.5" aria-label="Social media">
               <a
                 href="https://www.instagram.com/wetkittycoastal"
