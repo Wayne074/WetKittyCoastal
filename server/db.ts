@@ -1,4 +1,6 @@
-import { eq, and, desc, asc, gte } from "drizzle-orm";
+import { eq, and, desc, asc, gte, sql } from "drizzle-orm";
+import fs from "node:fs/promises";
+import path from "node:path";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -18,14 +20,20 @@ import { ENV } from './_core/env';
 let _db: ReturnType<typeof drizzle> | null = null;
 
 // Lazily create the drizzle instance so local tooling can run without a DB.
+let _loggedMissingDatabaseUrl = false;
+
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
       _db = drizzle(process.env.DATABASE_URL);
     } catch (error) {
-      console.warn("[Database] Failed to connect:", error);
+      const message = error instanceof Error ? error.message : "unknown error";
+      console.warn("[Database] Failed to connect:", message);
       _db = null;
     }
+  } else if (!_db && !process.env.DATABASE_URL && !_loggedMissingDatabaseUrl) {
+    _loggedMissingDatabaseUrl = true;
+    console.warn("[Database] DATABASE_URL is not set; newsletter signups will use the file store.");
   }
   return _db;
 }
@@ -354,29 +362,147 @@ export async function unlikePhoto(userId: number, photoId: number) {
 }
 
 // Email subscriber queries
-export async function subscribeEmail(email: string, source?: string) {
-  const db = await getDb();
-  if (!db) throw new Error("Database not available");
+// When DATABASE_URL is set, signups go to MySQL. Otherwise they are appended to a
+// JSON file outside the app directory so Hostinger redeploys do not wipe them.
+type FileSubscriber = {
+  email: string;
+  source?: string;
+  isSubscribed: boolean;
+  createdAt: string;
+};
 
-  const existing = await db.select().from(emailSubscribers).where(eq(emailSubscribers.email, email)).limit(1);
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
+
+function subscriberStoreDir() {
+  return process.env.DATA_DIR || path.resolve(process.cwd(), "..", "wkc-data");
+}
+
+function subscriberStorePath() {
+  return path.join(subscriberStoreDir(), "email-subscribers.json");
+}
+
+let subscriberFileQueue: Promise<unknown> = Promise.resolve();
+
+function withSubscriberFile<T>(fn: () => Promise<T>): Promise<T> {
+  const run = subscriberFileQueue.then(fn, fn);
+  subscriberFileQueue = run.then(
+    () => undefined,
+    () => undefined
+  );
+  return run;
+}
+
+async function readSubscriberFile(): Promise<FileSubscriber[]> {
+  try {
+    const raw = await fs.readFile(subscriberStorePath(), "utf8");
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as FileSubscriber[]) : [];
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+async function writeSubscriberFile(records: FileSubscriber[]) {
+  await fs.mkdir(subscriberStoreDir(), { recursive: true });
+  const dest = subscriberStorePath();
+  const tmp = `${dest}.${process.pid}.tmp`;
+  await fs.writeFile(tmp, `${JSON.stringify(records, null, 2)}\n`, "utf8");
+  await fs.rename(tmp, dest);
+}
+
+async function subscribeEmailToFile(email: string, source?: string) {
+  await withSubscriberFile(async () => {
+    const records = await readSubscriberFile();
+    const existing = records.find(record => record.email === email);
+    if (existing) {
+      existing.isSubscribed = true;
+      if (source) existing.source = source;
+    } else {
+      records.push({
+        email,
+        source,
+        isSubscribed: true,
+        createdAt: new Date().toISOString(),
+      });
+    }
+    await writeSubscriberFile(records);
+  });
+}
+
+let _ensuredEmailSubscribersTable = false;
+
+async function ensureEmailSubscribersTable(db: NonNullable<Awaited<ReturnType<typeof getDb>>>) {
+  if (_ensuredEmailSubscribersTable) return;
+  await db.execute(sql`
+    CREATE TABLE IF NOT EXISTS \`email_subscribers\` (
+      \`id\` int AUTO_INCREMENT NOT NULL,
+      \`email\` varchar(320) NOT NULL,
+      \`source\` varchar(50),
+      \`isSubscribed\` boolean DEFAULT true,
+      \`createdAt\` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      CONSTRAINT \`email_subscribers_id\` PRIMARY KEY(\`id\`),
+      CONSTRAINT \`email_subscribers_email_unique\` UNIQUE(\`email\`)
+    )
+  `);
+  _ensuredEmailSubscribersTable = true;
+}
+
+export async function subscribeEmail(email: string, source?: string) {
+  const normalized = normalizeEmail(email);
+  const db = await getDb();
+  if (!db) {
+    await subscribeEmailToFile(normalized, source);
+    return;
+  }
+
+  await ensureEmailSubscribersTable(db);
+  const existing = await db.select().from(emailSubscribers).where(eq(emailSubscribers.email, normalized)).limit(1);
 
   if (existing.length > 0) {
-    await db.update(emailSubscribers).set({ isSubscribed: true }).where(eq(emailSubscribers.email, email));
+    await db.update(emailSubscribers).set({ isSubscribed: true }).where(eq(emailSubscribers.email, normalized));
   } else {
-    await db.insert(emailSubscribers).values({ email, source, isSubscribed: true });
+    await db.insert(emailSubscribers).values({ email: normalized, source, isSubscribed: true });
   }
 }
 
 export async function unsubscribeEmail(email: string) {
+  const normalized = normalizeEmail(email);
   const db = await getDb();
-  if (!db) throw new Error("Database not available");
+  if (!db) {
+    await withSubscriberFile(async () => {
+      const records = await readSubscriberFile();
+      const existing = records.find(record => record.email === normalized);
+      if (existing) {
+        existing.isSubscribed = false;
+        await writeSubscriberFile(records);
+      }
+    });
+    return;
+  }
 
-  await db.update(emailSubscribers).set({ isSubscribed: false }).where(eq(emailSubscribers.email, email));
+  await ensureEmailSubscribersTable(db);
+  await db.update(emailSubscribers).set({ isSubscribed: false }).where(eq(emailSubscribers.email, normalized));
 }
 
 export async function getEmailSubscribers(isSubscribed = true) {
   const db = await getDb();
-  if (!db) throw new Error("Database not available");
+  if (!db) {
+    const records = await withSubscriberFile(() => readSubscriberFile());
+    return records
+      .filter(record => record.isSubscribed === isSubscribed)
+      .map(record => ({
+        id: 0,
+        email: record.email,
+        source: record.source ?? null,
+        isSubscribed: record.isSubscribed,
+        createdAt: new Date(record.createdAt),
+      }));
+  }
 
+  await ensureEmailSubscribersTable(db);
   return db.select().from(emailSubscribers).where(eq(emailSubscribers.isSubscribed, isSubscribed));
 }
