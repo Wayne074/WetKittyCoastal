@@ -83,7 +83,7 @@ export default function CheckoutSuccess() {
       <span className="eyebrow mb-3 block">Payment received</span>
       <h1 className="mb-4 text-3xl md:text-5xl">Your Wet Kitty gear is on the way.</h1>
       <p className="mx-auto mb-8 max-w-lg text-muted-foreground">
-        Stripe has securely processed your payment. Your order is now being made and will ship as soon as it&apos;s ready.
+        Stripe has securely processed your payment. Your order ships within 5 business days.
       </p>
       <div className="mb-8 grid gap-3 text-left sm:grid-cols-2">
         <div className="rounded-xl bg-muted/60 p-4">
@@ -93,12 +93,12 @@ export default function CheckoutSuccess() {
         </div>
         <div className="rounded-xl bg-muted/60 p-4">
           <PackageCheck className="mb-2 h-5 w-5 text-teal" />
-          <strong className="block">Made to order</strong>
-          <span className="text-sm text-muted-foreground">Each piece is printed for you, then shipped.</span>
+          <strong className="block">Ships within 5 business days</strong>
+          <span className="text-sm text-muted-foreground">You&apos;ll get tracking by email when it&apos;s on the way.</span>
         </div>
       </div>
       <p className="mb-8 text-sm text-muted-foreground">
-        Most orders arrive in about 5–12 business days. Questions? Email <EmailLink />.
+        Questions? Email <EmailLink />.
       </p>
       <Link href="/collections/apparel" className="btn btn-primary">
         Keep Shopping

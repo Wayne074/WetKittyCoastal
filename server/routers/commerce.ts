@@ -22,6 +22,7 @@ import {
 } from "../_core/printful";
 import { createCheckoutSession, getCheckoutSummary } from "../_core/stripe";
 import { publicProcedure, router } from "../_core/trpc";
+import { referralFromRequest } from "../affiliates/service";
 
 const cartLineInputSchema = z.object({
   variantId: z.string().min(1),
@@ -159,7 +160,7 @@ export const commerceRouter = router({
           origin: z.string().url(),
         })
       )
-      .mutation(async ({ input }) => {
+      .mutation(async ({ ctx, input }) => {
         const cart = await getCart(input.cartId);
         if (!cart) {
           throw new TRPCError({
@@ -167,7 +168,23 @@ export const commerceRouter = router({
             message: "Your cart has expired. Please add the items again.",
           });
         }
-        return createCheckoutSession(cart, input.origin);
+        const affiliate = await referralFromRequest(ctx.req).catch(() => null);
+        const key = process.env.STRIPE_SECRET_KEY?.trim() ?? "";
+        const keyMode = /^(sk|rk)_test_/.test(key) ? "stripe-test" : "stripe-live";
+        return createCheckoutSession(
+          cart,
+          input.origin,
+          affiliate?.code
+            ? {
+                code: affiliate.code,
+                // Only prefill a code made with the same Stripe mode as the key.
+                promotionCodeId:
+                  affiliate.promoMode === keyMode
+                    ? affiliate.stripePromotionCodeId
+                    : null,
+              }
+            : null
+        );
       }),
   }),
 });

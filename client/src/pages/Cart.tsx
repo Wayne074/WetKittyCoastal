@@ -1,3 +1,4 @@
+import { trpc } from "@/lib/trpc";
 import { Link } from "wouter";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -81,6 +82,7 @@ export default function CartPage() {
                 <strong>{formatMoney(cart.subtotal)}</strong>
               </div>
               <p className="my-4 text-sm text-muted-foreground">Shipping and any applicable tax are calculated during Stripe checkout.</p>
+              <ReferralNote />
               <div className="mb-5 flex justify-between border-t border-border pt-4">
                 <span className="font-bold">Total</span>
                 <strong className="text-lg text-teal">{formatMoney(cart.total)}</strong>
@@ -98,5 +100,18 @@ export default function CartPage() {
         )}
       </section>
     </div>
+  );
+}
+
+function ReferralNote() {
+  const referral = trpc.affiliates.referral.useQuery(undefined, { retry: false, staleTime: 60_000 });
+  const r = referral.data;
+  if (!r) return null;
+  return (
+    <p className="mb-4 rounded-lg bg-muted/60 px-3 py-2 text-sm text-foreground">
+      {r.applied
+        ? <>Code <strong>{r.code}</strong> ({r.discountPct}% off) is applied at checkout.</>
+        : <>Referred by <strong>{r.code}</strong>.</>}
+    </p>
   );
 }

@@ -24,7 +24,7 @@ export const SUPPORT_EMAIL = "bigcat@wetkittycoastal.com";
 
 /** Shipping, matching what Stripe Checkout charges. */
 export const SHIPPING_SUMMARY =
-  "$5.99 flat shipping, free on orders over $100. Made to order and delivered in about 5–12 business days.";
+  "$5.99 flat shipping, free on orders over $100. Ships within 5 business days.";
 
 const SITE_ORIGIN = "https://wetkittycoastal.com";
 

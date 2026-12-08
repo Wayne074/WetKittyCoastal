@@ -4,7 +4,7 @@
  */
 
 const SHIPPING =
-  "Made to order. $5.99 shipping, free over $100, about 5–12 business days.";
+  "Ships within 5 business days. $5.99 shipping, free over $100.";
 
 function womensCut(title: string, flagged: boolean) {
   return flagged || /\b(women|babydoll|crop tank|dress)\b/i.test(title);
@@ -107,8 +107,10 @@ function garmentFacts(title: string) {
   if (/towel/.test(t)) return "Plush, full-color beach towel.";
   if (/dress/.test(t))
     return "Soft stretch skater dress with an all-over paw print.";
-  if (/women/.test(t)) return "Soft cotton women's tee.";
-  if (/tee|t-shirt|shirt/.test(t)) return "Soft cotton tee.";
+  if (/women/.test(t))
+    return "Heavyweight 6.1 oz, 100% ring-spun cotton women's tee. Garment-dyed for that broken-in, faded-at-the-beach softness, with a relaxed boxy fit.";
+  if (/tee|t-shirt|shirt/.test(t))
+    return "Heavyweight 6.1 oz, 100% ring-spun cotton tee. Garment-dyed for that broken-in, faded-at-the-beach softness, with a relaxed fit.";
   return "";
 }
 

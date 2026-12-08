@@ -40,7 +40,7 @@ afterEach(() => {
 });
 
 describe("Stripe checkout", () => {
-  it("uses the server-validated price and preserves the Printful variant id", async () => {
+  it("uses the server-validated price and preserves the store variant id", async () => {
     fetchMock.mockResolvedValueOnce({
       ok: true,
       status: 200,
@@ -62,7 +62,7 @@ describe("Stripe checkout", () => {
     expect(params.get("line_items[0][quantity]")).toBe("2");
     expect(
       params.get(
-        "line_items[0][price_data][product_data][metadata][printful_variant_id]"
+        "line_items[0][price_data][product_data][metadata][variant_id]"
       )
     ).toBe("8801");
     expect(

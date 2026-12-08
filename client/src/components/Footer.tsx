@@ -18,6 +18,7 @@ const columns = [
       { label: "Our Story", href: "/about" },
       { label: "Newsletter", href: "/community" },
       { label: "Contact", href: "/contact" },
+      { label: "Affiliates", href: "/affiliates" },
     ],
   },
   {

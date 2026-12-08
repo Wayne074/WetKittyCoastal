@@ -13,6 +13,7 @@ const LOCAL_WIDTHS: Array<[RegExp, number[]]> = [
   [/^\/images\/lifestyle\/hero-sunset\.jpg$/, [640, 1280, 1672]],
   [/^\/images\/lifestyle\/[\w-]+\.jpg$/, [640, 1280]],
   [/^\/images\/mockups\/[\w-]+\.jpg$/, [400, 800]],
+  [/^\/images\/cc\/[\w-]+\.jpg$/, [400, 800]],
   [/^\/images\/brand\/wet-kitty-mark\.png$/, [160, 320, 480]],
 ];
 

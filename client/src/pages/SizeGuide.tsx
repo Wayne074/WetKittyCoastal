@@ -92,8 +92,7 @@ export default function SizeGuidePage() {
           <h2 className="mb-2 text-xl">Still not sure?</h2>
           <p className="text-muted-foreground">
             Email <EmailLink /> with the item and your usual size and we&apos;ll help
-            you pick. Because every piece is made to order, please check sizing
-            before you order (see{" "}
+            you pick. Please check sizing before you order (see{" "}
             <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">
               Returns
             </Link>

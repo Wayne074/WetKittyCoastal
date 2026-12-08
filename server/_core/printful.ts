@@ -24,6 +24,8 @@ import {
   sortFeatured,
 } from "@shared/commerce/featured";
 
+import comfortColorsMockups from "./comfort-colors-mockups.json";
+
 const PRINTFUL_API = "https://api.printful.com";
 const CATALOG_CACHE_MS = 5 * 60 * 1000;
 
@@ -819,6 +821,77 @@ function dedupeByTitle(products: Product[]) {
   );
 }
 
+/**
+ * Heavyweight garment-dyed tee catalog (Dec 2026). Each tee product id maps
+ * its colors to the new tee color name and a generated mockup. Keyed by both
+ * the current color name and the new one, so it keeps working after the
+ * store products are switched over. Colors with no match are hidden while
+ * this is on. Turn on with COMFORT_COLORS_CATALOG=true.
+ */
+type TeeColorEntry = { cc: string; path: string };
+const TEE_MOCKUPS = (
+  comfortColorsMockups as {
+    products: Record<string, { images: Record<string, TeeColorEntry> }>;
+  }
+).products;
+
+export function comfortColorsEnabled() {
+  return process.env.COMFORT_COLORS_CATALOG === "true";
+}
+
+function teeColorLookup(productId: string) {
+  const entry = TEE_MOCKUPS[productId];
+  if (!entry) return null;
+  const map = new Map<string, TeeColorEntry>();
+  for (const [from, value] of Object.entries(entry.images)) {
+    map.set(from.toLowerCase(), value);
+    map.set(value.cc.toLowerCase(), value);
+  }
+  return map;
+}
+
+export function applyComfortColors(product: Product): Product {
+  if (!comfortColorsEnabled()) return product;
+  const lookup = teeColorLookup(product.id);
+  if (!lookup) return product;
+  const isColor = (name: string) => /^colou?r$/i.test(name);
+  const variants = product.variants.flatMap(variant => {
+    const color = variant.selectedOptions.find(o => isColor(o.name))?.value;
+    const match = color ? lookup.get(color.toLowerCase()) : undefined;
+    if (!color || !match) return [];
+    const parts = variant.title.split(" / ");
+    return [
+      {
+        ...variant,
+        title: parts.map(part => (part === color ? match.cc : part)).join(" / "),
+        selectedOptions: variant.selectedOptions.map(o =>
+          isColor(o.name) ? { ...o, value: match.cc } : o
+        ),
+        image: { url: match.path, altText: `${product.title} / ${match.cc}` } as Image,
+      },
+    ];
+  });
+  if (!variants.length) return product;
+  const images = uniqueImages(
+    variants.map(v => v.image).filter((img): img is Image => Boolean(img))
+  );
+  const options = product.options.map(option =>
+    isColor(option.name)
+      ? {
+          ...option,
+          values: Array.from(
+            new Set(
+              variants
+                .map(v => v.selectedOptions.find(o => isColor(o.name))?.value)
+                .filter((v): v is string => Boolean(v))
+            )
+          ),
+        }
+      : option
+  );
+  return { ...product, images, variants, options };
+}
+
 let catalogInflight: Promise<Product[]> | null = null;
 
 async function loadCatalog(): Promise<Product[]> {
@@ -840,6 +913,7 @@ async function loadCatalog(): Promise<Product[]> {
     products.push(
       ...details
         .map(normalizeProduct)
+        .map(applyComfortColors)
         .filter(product => product.variants.length > 0)
     );
   }

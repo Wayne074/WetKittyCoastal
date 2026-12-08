@@ -96,7 +96,7 @@ export default function AdminDashboard() {
                 </span>
               </div>
               <div className="flex items-center justify-between p-3 bg-accent rounded-lg">
-                <span className="text-sm">Printful Connection</span>
+                <span className="text-sm">Fulfillment Connection</span>
                 <span className="text-xs font-semibold text-muted-foreground">
                   Server managed
                 </span>

@@ -22,6 +22,8 @@ import CheckoutSuccess from "./pages/CheckoutSuccess";
 import OpenSoon from "./pages/OpenSoon";
 import SizeGuidePage from "./pages/SizeGuide";
 import SearchPage from "./pages/Search";
+import { AffiliateApplyPage, AffiliateStatsPage } from "./pages/Affiliates";
+import AffiliateAdminPage from "./pages/AffiliateAdmin";
 import {
   AboutPage,
   ContactPage,
@@ -112,6 +114,9 @@ function Router() {
                       {() => <Redirect to="/collections/apparel" />}
                     </Route>
                     <Route path={"/size-guide"} component={SizeGuidePage} />
+                    <Route path={"/affiliates"} component={AffiliateApplyPage} />
+                    <Route path={"/affiliates/admin"} component={AffiliateAdminPage} />
+                    <Route path={"/affiliates/stats/:token"} component={AffiliateStatsPage} />
                     <Route path={"/search"}>
                       {() => <ShopRoute open={SearchPage} />}
                     </Route>

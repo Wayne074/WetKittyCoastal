@@ -52,8 +52,8 @@ export function AboutPage() {
         <p>Beach people and bike people may look like different crowds, but around here they end up watching the same sunset.</p>
         <p>Same sand. Different breed.</p>
       </Block>
-      <Block title="MADE TO ORDER">
-        <p>Most Wet Kitty apparel is made when you order it instead of sitting in a warehouse waiting to be sold. That lets us build the brand without filling shelves with leftovers and keeps the focus on creating designs people actually want to wear.</p>
+      <Block title="BUILT TO BE WORN">
+        <p>Our tees are heavyweight, garment-dyed cotton with a relaxed fit, the kind that gets softer every wash and looks better faded on the boat. Every order ships within 5 business days.</p>
       </Block>
     </InfoPage>
   );
@@ -68,7 +68,7 @@ export function ShippingPage() {
         <p>Shipping is shown before you pay at checkout.</p>
       </Block>
       <Block title="Timing">
-        <p>Each item is made to order. Most orders arrive in about 5–12 business days from when you order.</p>
+        <p>Orders ship within 5 business days.</p>
         <p>You&apos;ll get an email with tracking when your order ships.</p>
       </Block>
       <Block title="Questions?">
@@ -81,10 +81,10 @@ export function ShippingPage() {
 export function FaqPage() {
   const faqs: [string, ReactNode][] = [
     ["How much is shipping?", <>$5.99 flat, and free on orders over $100. See <Link href="/shipping" className="font-semibold text-teal underline underline-offset-2">Shipping</Link>.</>],
-    ["How long will my order take?", "Everything is made to order. Most orders arrive in about 5–12 business days."],
-    ["How do the tees and hoodies fit?", <>Our tees and hoodies are a classic, relaxed fit. The women&apos;s tees, raglan baby tees and crop tanks are a closer, fitted cut. If you&apos;re between sizes, size up. Measurements are in the <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link>.</>],
+    ["How long will my order take?", "Ships within 5 business days. You'll get tracking by email as soon as it's on the way."],
+    ["How do the tees and hoodies fit?", <>Our tees are heavyweight 6.1 oz garment-dyed cotton with a relaxed fit, and the hoodies are a classic relaxed fit. The women&apos;s tees are heavyweight and garment-dyed too, with a relaxed boxy fit. The raglan baby tees and crop tanks are a closer, fitted cut. If you&apos;re between sizes, size up. Measurements are in the <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link>.</>],
     ["How should I wash my gear?", "Wash inside out in cold water and tumble dry low or hang dry. Don't iron directly on the print."],
-    ["Can I return or exchange an item?", <>Because every item is made just for you, we can&apos;t take returns for a change of mind or the wrong size. If something is wrong with your order, email <EmailLink /> with your order number and photos. See <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">Returns</Link>.</>],
+    ["Can I return or exchange an item?", <>We can&apos;t take returns for a change of mind or the wrong size, so please check the Size Guide first. If something is wrong with your order, email <EmailLink /> with your order number and photos. See <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">Returns</Link>.</>],
     ["How do I contact you?", <>Email <EmailLink />.</>],
   ];
   return (
@@ -178,7 +178,7 @@ export function TermsPage() {
     <InfoPage
       eyebrow="Legal"
       title="Terms of Service"
-      meta="Terms for shopping Wet Kitty Coastal made-to-order apparel at wetkittycoastal.com."
+      meta="Terms for shopping Wet Kitty Coastal apparel at wetkittycoastal.com."
       intro={`These terms apply when you use wetkittycoastal.com or buy from Wet Kitty Coastal. Last updated ${UPDATED}.`}
     >
       <Block title="Who you're buying from">
@@ -186,9 +186,9 @@ export function TermsPage() {
           You are buying from Wet Kitty Coastal. Questions or order help: <EmailLink />.
         </p>
       </Block>
-      <Block title="Made-to-order apparel">
+      <Block title="Orders and sizing">
         <p>
-          Tees, hoodies, hats and other gear are printed when you order them. They aren&apos;t sitting in a warehouse, which is why a change of mind or the wrong size isn&apos;t a normal return. Please check the product details and the{" "}
+          A change of mind or the wrong size isn&apos;t a normal return. Please check the product details and the{" "}
           <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link> before you order. See{" "}
           <Link href="/returns" className="font-semibold text-teal underline underline-offset-2">Returns</Link> for details.
         </p>
@@ -205,12 +205,12 @@ export function TermsPage() {
           <Link href="/shipping" className="font-semibold text-teal underline underline-offset-2">Shipping</Link>), and any applicable sales tax is calculated at checkout.
         </p>
         <p>
-          If a product is listed with an obvious error, or an item can&apos;t be made, we may cancel the order and will contact you by email.
+          If a product is listed with an obvious error, or an item isn&apos;t available, we may cancel the order and will contact you by email.
         </p>
       </Block>
       <Block title="Shipping and delivery">
         <p>
-          We currently ship to addresses in the United States. Most orders arrive in about 5–12 business days from when you order. Delivery times are estimates, not guarantees. You&apos;ll get tracking by email when your order ships. If you enter the wrong address, contact us right away.
+          We currently ship to addresses in the United States. Orders ship within 5 business days. Delivery times after shipping are estimates, not guarantees. You&apos;ll get tracking by email when your order ships. If you enter the wrong address, contact us right away.
         </p>
       </Block>
       <Block title="Our designs">

@@ -1,6 +1,6 @@
 /**
- * Christmas order-by date, from the shop's own stated 5–12 business days to
- * make and ship. Conservative: 12 business days (Mon–Fri) before Dec 24.
+ * Christmas order-by date. Orders ship within 5 business days, plus transit,
+ * so this stays conservative: 12 business days (Mon–Fri) before Dec 24.
  * For 2026 that is Tuesday, December 8.
  */
 function orderByDate(year: number) {
@@ -28,7 +28,7 @@ export function holidayNote(now = new Date()): string | null {
     day: "numeric",
   });
   if (now <= new Date(year, by.getMonth(), by.getDate(), 23, 59, 59)) {
-    return `Christmas gifts: everything is made to order and takes about 5–12 business days to make and ship. For the best chance of delivery by December 24, order by ${label}.`;
+    return `Christmas gifts: orders ship within 5 business days. For the best chance of delivery by December 24, order by ${label}.`;
   }
-  return "Christmas gifts: everything is made to order and takes about 5–12 business days to make and ship, so orders placed now may arrive after Christmas.";
+  return "Christmas gifts: orders ship within 5 business days, so orders placed now may arrive after Christmas.";
 }

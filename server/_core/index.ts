@@ -12,6 +12,7 @@ import { registerStripeWebhook } from "./stripe";
 import { registerSeoRoutes } from "./seo";
 import { prewarmImages, registerImageRoutes } from "./images";
 import { warmCatalog } from "./printful";
+import { referralMiddleware } from "../affiliates/service";
 
 const CANONICAL_HOST = "wetkittycoastal.com";
 
@@ -82,6 +83,8 @@ async function startServer() {
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   registerStorageProxy(app);
+  // ?ref=CODE affiliate links: set the referral cookie and count the click.
+  app.use(referralMiddleware());
   registerImageRoutes(app);
   registerOAuthRoutes(app);
   // robots.txt + sitemap.xml (must beat SPA fallback)

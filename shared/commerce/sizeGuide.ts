@@ -1,7 +1,7 @@
 /**
  * Size guide data (inches). Garment measurements are taken from the product
  * spec sheets for each blank we print on; the skater dress lists body
- * measurements. Generated Nov 28, 2026. Do not name suppliers on the site.
+ * measurements. Generated Nov 28, 2026; tee tables updated Dec 8, 2026 for the heavyweight garment-dyed tees. Do not name suppliers on the site.
  */
 export type SizeGuideTable = {
   key: string;
@@ -15,7 +15,7 @@ export type SizeGuideTable = {
 export const SIZE_GUIDE: SizeGuideTable[] = [
   {
     "key": "tee",
-    "label": "Unisex Tees",
+    "label": "Unisex Tees (relaxed fit)",
     "kind": "garment",
     "sizes": [
       "S",
@@ -29,41 +29,41 @@ export const SIZE_GUIDE: SizeGuideTable[] = [
       {
         "label": "Length",
         "values": [
+          "26.62",
           "28",
-          "29",
-          "30",
-          "31",
-          "32",
-          "33"
+          "29.37",
+          "30.75",
+          "31.62",
+          "32.5"
         ]
       },
       {
         "label": "Chest width (laid flat)",
         "values": [
-          "18",
-          "20",
+          "18.25",
+          "20.25",
           "22",
           "24",
           "26",
-          "28"
+          "27.75"
         ]
       },
       {
         "label": "Sleeve length",
         "values": [
-          "16.75",
-          "17.875",
-          "19.125",
-          "20.375",
-          "21.625",
-          "22.75"
+          "16.25",
+          "17.75",
+          "19",
+          "20.5",
+          "21.75",
+          "23.25"
         ]
       }
     ]
   },
   {
     "key": "womens-tee",
-    "label": "Women's Tees",
+    "label": "Women's Tees (boxy fit)",
     "kind": "garment",
     "sizes": [
       "S",
@@ -76,21 +76,31 @@ export const SIZE_GUIDE: SizeGuideTable[] = [
       {
         "label": "Length",
         "values": [
-          "25.5",
-          "26",
-          "27",
-          "28",
-          "28.5"
+          "20",
+          "21",
+          "22",
+          "23",
+          "24"
         ]
       },
       {
         "label": "Chest width (laid flat)",
         "values": [
-          "17",
-          "19",
-          "21",
-          "23",
-          "25"
+          "18.25",
+          "20.25",
+          "22",
+          "24",
+          "26"
+        ]
+      },
+      {
+        "label": "Sleeve length",
+        "values": [
+          "15.62",
+          "16.5",
+          "17.37",
+          "18.37",
+          "19.25"
         ]
       }
     ]

@@ -63,12 +63,12 @@ export function AllApparelCollection() {
       title="The Whole Coast."
       subtitle="Shop All"
       tagline="Tees, hoodies, hats, and the night between them."
-      description="Every Wet Kitty tee, hoodie, women's piece, and accessory in one place. Made to order on the Gulf."
+      description="Every Wet Kitty tee, hoodie, women's piece, and accessory in one place. Built on the Gulf."
       gradient="linear-gradient(160deg, #060e12 0%, #0d3040 100%)"
       accent="var(--teal)"
       heroImage="/images/lifestyle/shop-all.jpg"
       seoTitle="Shop All | Wet Kitty Coastal"
-      seoDescription="Shop every Wet Kitty tee, hoodie, women's piece, and accessory: premium coastal biker apparel, made to order on the Gulf."
+      seoDescription="Shop every Wet Kitty tee, hoodie, women's piece, and accessory: premium coastal biker apparel from the Gulf Coast."
     />
   );
 }

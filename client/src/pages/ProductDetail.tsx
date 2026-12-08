@@ -59,7 +59,7 @@ export default function ProductDetail() {
       `${product.title} | Wet Kitty Coastal`,
       /business days/i.test(description)
         ? description
-        : `${description} Made to order; arrives in about 5–12 business days.`,
+        : `${description} Ships within 5 business days.`,
       product.images?.[0]?.url
     );
   }, [product?.id]);
@@ -517,7 +517,7 @@ export default function ProductDetail() {
                 },
                 {
                   icon: Shield,
-                  text: "Made to order just for you. Arrives in about 5–12 business days",
+                  text: "Ships within 5 business days",
                 },
                 ...(holiday ? [{ icon: Gift, text: holiday }] : []),
               ].map(({ icon: Icon, text }) => (

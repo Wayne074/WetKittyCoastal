@@ -3,6 +3,10 @@ import express, { type Express, type Request, type Response } from "express";
 import { TRPCError } from "@trpc/server";
 import type { Cart } from "@shared/commerce/types";
 import { createPrintfulOrder } from "./printful";
+import {
+  recordAffiliateOrder,
+  type AttributableSession,
+} from "../affiliates/service";
 
 const STRIPE_API = "https://api.stripe.com/v1";
 
@@ -27,7 +31,9 @@ type StripeSession = {
     amount_discount?: number | null;
     amount_shipping?: number | null;
     amount_tax?: number | null;
+    breakdown?: NonNullable<AttributableSession["total_details"]>["breakdown"];
   } | null;
+  metadata?: Record<string, string> | null;
   payment_status?: "paid" | "unpaid" | "no_payment_required";
   customer_details?: {
     email?: string | null;
@@ -184,9 +190,18 @@ function addShippingOption(params: URLSearchParams, subtotal: number) {
   );
 }
 
+/** Line-item metadata key for the store variant id (old key still read). */
+const VARIANT_META = "variant_id";
+const LEGACY_VARIANT_META = "printful_variant_id";
+
+function variantIdFrom(metadata?: Record<string, string>) {
+  return metadata?.[VARIANT_META] ?? metadata?.[LEGACY_VARIANT_META];
+}
+
 export async function createCheckoutSession(
   cart: Cart,
-  requestedOrigin: string
+  requestedOrigin: string,
+  referral?: { code: string; promotionCodeId?: string | null } | null
 ) {
   if (!cart.items.length)
     throw new TRPCError({
@@ -208,7 +223,17 @@ export async function createCheckoutSession(
   params.set("submit_type", "pay");
   params.set("client_reference_id", `wet-kitty-${randomUUID()}`);
   params.set("metadata[store]", "wet-kitty-coastal");
-  params.set("allow_promotion_codes", "true");
+  if (referral?.code) {
+    // Affiliate referral: attribute the order, and apply their promo code
+    // up front when Stripe has one (Stripe allows either a prefilled
+    // discount or the promo-code box, not both).
+    params.set("metadata[affiliate_code]", referral.code);
+  }
+  if (referral?.promotionCodeId) {
+    params.set("discounts[0][promotion_code]", referral.promotionCodeId);
+  } else {
+    params.set("allow_promotion_codes", "true");
+  }
 
   if (process.env.STRIPE_AUTOMATIC_TAX === "true") {
     params.set("automatic_tax[enabled]", "true");
@@ -231,7 +256,7 @@ export async function createCheckoutSession(
       `${item.productTitle} — ${item.variantTitle}`
     );
     params.set(
-      `line_items[${index}][price_data][product_data][metadata][printful_variant_id]`,
+      `line_items[${index}][price_data][product_data][metadata][${VARIANT_META}]`,
       item.variantId
     );
     if (item.image?.url?.startsWith("https://")) {
@@ -294,6 +319,7 @@ export function verifyStripeWebhook(rawBody: Buffer, signatureHeader: string) {
 async function retrieveCheckoutSession(id: string) {
   const params = new URLSearchParams();
   params.append("expand[]", "line_items.data.price.product");
+  params.append("expand[]", "total_details.breakdown");
   return stripeFetch<StripeSession>(
     `/checkout/sessions/${encodeURIComponent(id)}?${params}`
   );
@@ -323,13 +349,19 @@ export async function getCheckoutSummary(sessionId: string) {
       line.price?.unit_amount ??
       (line.amount_total ? Math.round(line.amount_total / quantity) : 0);
     return {
-      item_id: product?.metadata?.printful_variant_id ?? "",
+      item_id: variantIdFrom(product?.metadata) ?? "",
       item_name:
         product?.name ?? "Wet Kitty item",
       price: money(unit),
       quantity,
     };
   });
+  if (paid) {
+    // Idempotent: the same session is only ever counted once.
+    await recordAffiliateOrder(session, "success-page").catch(error =>
+      console.error("[Affiliates] attribution failed", session.id, error)
+    );
+  }
   return {
     found: true as const,
     paid,
@@ -348,6 +380,14 @@ export async function getCheckoutSummary(sessionId: string) {
 async function fulfillPaidSession(sessionId: string) {
   const session = await retrieveCheckoutSession(sessionId);
   if (session.payment_status !== "paid") return;
+  await recordAffiliateOrder(session, "webhook").catch(error =>
+    console.error("[Affiliates] attribution failed", session.id, error)
+  );
+  if (process.env.ORDER_FULFILLMENT_DISABLED === "true") {
+    // Preview/staging: never send orders to the fulfillment partner.
+    console.log("[Stripe webhook] fulfillment disabled; skipped", session.id);
+    return;
+  }
   const shipping =
     session.collected_information?.shipping_details || session.shipping_details;
   const address = shipping?.address;
@@ -368,7 +408,7 @@ async function fulfillPaidSession(sessionId: string) {
   const items = (session.line_items?.data ?? []).map(line => {
     const product =
       typeof line.price?.product === "object" ? line.price.product : null;
-    const variantId = product?.metadata?.printful_variant_id;
+    const variantId = variantIdFrom(product?.metadata);
     if (!variantId || !line.quantity)
       throw new Error(`Stripe session ${session.id} has an invalid line item`);
     const unitAmount =
@@ -386,7 +426,7 @@ async function fulfillPaidSession(sessionId: string) {
     throw new Error(`Stripe session ${session.id} has no line items`);
 
   // Pass what the customer actually paid so the draft's retail totals match
-  // Stripe (our shipping rule, discounts, tax) instead of Printful's defaults.
+  // Stripe (our shipping rule, discounts, tax) instead of the partner defaults.
   const money = (value?: number | null) => ((value ?? 0) / 100).toFixed(2);
   const retailCosts =
     typeof session.amount_subtotal === "number"

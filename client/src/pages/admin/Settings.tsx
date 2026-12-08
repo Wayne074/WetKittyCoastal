@@ -4,10 +4,10 @@ import { ExternalLink, KeyRound } from "lucide-react";
 
 const connections = [
   {
-    name: "Printful",
-    purpose: "Live products, variants, printing, and shipping",
+    name: "Fulfillment partner",
+    purpose: "Live products, variants, and shipping",
     keys: "PRINTFUL_API_TOKEN and PRINTFUL_STORE_ID",
-    href: "https://developers.printful.com/",
+    href: "https://www.printful.com/dashboard",
   },
   {
     name: "Stripe",
@@ -24,7 +24,7 @@ export default function AdminSettings() {
         <div>
           <h1 className="text-3xl font-bold">Store Connections</h1>
           <p className="mt-1 text-muted-foreground">
-            Wet Kitty uses Printful for fulfillment and Stripe for payments.
+            Fulfillment and Stripe payments.
           </p>
         </div>
         <div className="grid gap-5 lg:grid-cols-2">

@@ -24,7 +24,7 @@ export const DEFAULT_DESCRIPTION =
   "Ride the Tide. Own the Night. Premium beach and biker lifestyle apparel from Panama City Beach. Beach • Biker • Apparel.";
 const DEFAULT_TITLE = "Wet Kitty Coastal | Beach • Biker • Apparel";
 const DEFAULT_IMAGE = "/images/lifestyle/sunset-riders.jpg";
-const MADE_TO_ORDER = "Made to order; arrives in about 5–12 business days.";
+const MADE_TO_ORDER = "Ships within 5 business days.";
 
 const STATIC_PAGES: Record<
   string,
@@ -40,7 +40,7 @@ const STATIC_PAGES: Record<
   },
   "/terms": {
     title: "Terms of Service | Wet Kitty Coastal",
-    description: "Terms for shopping Wet Kitty Coastal made-to-order apparel at wetkittycoastal.com.",
+    description: "Terms for shopping Wet Kitty Coastal apparel at wetkittycoastal.com.",
   },
   "/faq": {
     title: "FAQ | Wet Kitty Coastal",
@@ -48,7 +48,7 @@ const STATIC_PAGES: Record<
   },
   "/shipping": {
     title: "Shipping | Wet Kitty Coastal",
-    description: "Shipping rates and delivery times for made-to-order Wet Kitty Coastal gear.",
+    description: "Shipping rates and timing for Wet Kitty Coastal gear. Ships within 5 business days.",
   },
   "/contact": {
     title: "Contact | Wet Kitty Coastal",
@@ -56,7 +56,7 @@ const STATIC_PAGES: Record<
   },
   "/returns": {
     title: "Returns | Wet Kitty Coastal",
-    description: "Returns and order help for made-to-order Wet Kitty Coastal gear, including damaged or misprinted items.",
+    description: "Returns and order help for Wet Kitty Coastal gear, including damaged or misprinted items.",
   },
   "/community": {
     title: "Newsletter | Wet Kitty Coastal",
@@ -65,6 +65,15 @@ const STATIC_PAGES: Record<
   "/size-guide": {
     title: "Size Guide | Wet Kitty Coastal",
     description: "Measurements in inches for Wet Kitty Coastal tees, women's tees, raglan baby tees, crop tanks, hoodies, zip hoodies, the letterman jacket and the skater dress.",
+  },
+  "/affiliates": {
+    title: "Affiliate Program | Wet Kitty Coastal",
+    description: "Rep Wet Kitty Coastal. Apply to the affiliate program, share your code, and earn commission on every order.",
+  },
+  "/affiliates/admin": {
+    title: "Affiliate Admin | Wet Kitty Coastal",
+    description: DEFAULT_DESCRIPTION,
+    noindex: true,
   },
   "/search": {
     title: "Search | Wet Kitty Coastal",
@@ -112,6 +121,8 @@ export function robotsTxt(): string {
     "Disallow: /cart",
     "Disallow: /checkout",
     "Disallow: /search",
+    "Disallow: /affiliates/admin",
+    "Disallow: /affiliates/stats/",
     "",
     `Sitemap: ${SITE}/sitemap.xml`,
     "",
@@ -151,6 +162,7 @@ async function sitemapEntries(): Promise<Array<{ loc: string; lastmod: string }>
     "/size-guide",
     "/contact",
     "/community",
+    "/affiliates",
     "/privacy",
     "/terms",
   ];
@@ -234,7 +246,7 @@ function productImageSrcset(url: string) {
 
 function productDescription(product: Product) {
   const base = (product.description || "").trim();
-  // Product copy already states the made-to-order timing.
+  // Product copy already states the shipping timing.
   return /business days/i.test(base) ? base : `${base} ${MADE_TO_ORDER}`.trim();
 }
 
@@ -301,6 +313,10 @@ export async function resolvePageHead(rawPath: string, search = ""): Promise<Pag
     });
   }
 
+  if (/^\/affiliates\/stats\/[\w-]{16,100}$/.test(pathname)) {
+    return base({ title: "Affiliate Stats | Wet Kitty Coastal", description: DEFAULT_DESCRIPTION, noindex: true });
+  }
+
   if (STATIC_PAGES[pathname]) {
     const page = STATIC_PAGES[pathname];
     return base({ title: page.title, description: page.description, noindex: page.noindex });
@@ -314,7 +330,7 @@ export async function resolvePageHead(rawPath: string, search = ""): Promise<Pag
       return base({
         title: "Shop All | Wet Kitty Coastal",
         description:
-          "Shop every Wet Kitty tee, hoodie, women's piece, and accessory: premium coastal biker apparel, made to order on the Gulf.",
+          "Shop every Wet Kitty tee, hoodie, women's piece, and accessory: premium coastal biker apparel from the Gulf Coast.",
         image: COLLECTION_IMAGES.apparel,
       });
     }
@@ -411,6 +427,13 @@ export function applyPageHead(html: string, head: PageHead): string {
  * is set. Also fills empty content="" placeholders left in index.html.
  */
 export function injectHtmlSeo(html: string): string {
+  // Previews/staging: keep test traffic out of GA4 (DISABLE_ANALYTICS=true).
+  if (process.env.DISABLE_ANALYTICS === "true") {
+    html = html.replace(
+      /\s*<!-- Google tag \(gtag\.js\) -->[\s\S]*?<\/script>\s*<script>[\s\S]*?gtag\('config'[^<]*<\/script>/i,
+      "\n    <meta name=\"robots\" content=\"noindex\" />"
+    );
+  }
   const token = process.env.GOOGLE_SITE_VERIFICATION?.trim();
   if (!token) return html;
 

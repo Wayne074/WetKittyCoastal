@@ -51,7 +51,7 @@ describe("customer copy", () => {
     expect(copy.toLowerCase()).not.toContain("gildan");
     expect(copy).toContain("One large graphic on the back.");
     expect(copy).toContain("$5.99");
-    expect(copy).toContain("5–12 business days");
+    expect(copy).toContain("Ships within 5 business days");
   });
 });
 

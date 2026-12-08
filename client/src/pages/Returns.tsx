@@ -4,14 +4,14 @@ import { setPageMeta } from "@/const";
 import { EmailLink } from "./Info";
 
 export default function ReturnsPage() {
-  useEffect(() => setPageMeta("Returns | Wet Kitty Coastal", "Returns and order help for made-to-order Wet Kitty Coastal gear."), []);
+  useEffect(() => setPageMeta("Returns | Wet Kitty Coastal", "Returns and order help for Wet Kitty Coastal gear, including damaged or misprinted items."), []);
   return (
     <div className="min-h-screen bg-background">
       <section className="border-b border-border/60 bg-card">
         <div className="container max-w-4xl py-12 md:py-16">
           <span className="eyebrow mb-3 block">Order support</span>
           <h1 className="text-3xl md:text-5xl">Returns &amp; Problem Orders</h1>
-          <p className="mt-4 max-w-2xl text-muted-foreground">Every Wet Kitty item is made to order, just for you.</p>
+          <p className="mt-4 max-w-2xl text-muted-foreground">If something isn&apos;t right with your order, we&apos;ll help.</p>
         </div>
       </section>
 
@@ -27,7 +27,7 @@ export default function ReturnsPage() {
         </div>
 
         <div>
-          <h2 className="mb-3 text-2xl">Made-to-order items</h2>
+          <h2 className="mb-3 text-2xl">Size and change-of-mind returns</h2>
           <p className="text-muted-foreground">Returns and exchanges are not accepted for buyer&apos;s remorse, choosing the wrong size or color, or changing your mind after delivery. Please check the product details and the <Link href="/size-guide" className="font-semibold text-teal underline underline-offset-2">Size Guide</Link> before ordering.</p>
         </div>
 
