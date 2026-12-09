@@ -149,6 +149,19 @@ function checkoutOrigin(requestedOrigin: string) {
   return url.origin;
 }
 
+/**
+ * Preview/test builds show the "Ships within 5 business days" estimate at
+ * checkout. Active only with a Stripe TEST key or CHECKOUT_SHIPS_WITHIN_ESTIMATE=true;
+ * a live-key deploy keeps the existing estimate until that flag is set on purpose.
+ * This only shapes the per-session shipping option; no Stripe shipping rate
+ * object or account setting is created or changed.
+ */
+function shipsWithinEstimate() {
+  if (process.env.CHECKOUT_SHIPS_WITHIN_ESTIMATE === "true") return true;
+  if (process.env.CHECKOUT_SHIPS_WITHIN_ESTIMATE === "false") return false;
+  return (process.env.STRIPE_SECRET_KEY ?? "").trim().startsWith("sk_test_");
+}
+
 function addShippingOption(params: URLSearchParams, subtotal: number) {
   const flatRate = Number.parseInt(
     process.env.STRIPE_FLAT_SHIPPING_CENTS || "599",
@@ -172,6 +185,26 @@ function addShippingOption(params: URLSearchParams, subtotal: number) {
     "shipping_options[0][shipping_rate_data][display_name]",
     shippingAmount === 0 ? "Free standard shipping" : "Standard shipping"
   );
+  if (shipsWithinEstimate()) {
+    // "Ships within 5 business days": only an upper bound, 1 to 5 business days.
+    params.set(
+      "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]",
+      "business_day"
+    );
+    params.set(
+      "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]",
+      "1"
+    );
+    params.set(
+      "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]",
+      "business_day"
+    );
+    params.set(
+      "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]",
+      "5"
+    );
+    return;
+  }
   params.set(
     "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]",
     "business_day"

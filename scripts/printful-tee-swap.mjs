@@ -68,6 +68,7 @@ for (const product of plan.products) {
     }
     await sleep(600);
   }
+  for (const h of (product.dropped_duplicates || [])) console.log(`  DROP ${h.sync_variant_id}: ${h.from.color}/${h.from.size} (${h.reason})`);
   for (const h of product.held_variants) console.log(`  HOLD ${h.sync_variant_id}: ${h.from.color}/${h.from.size} (${h.reason})`);
 }
 if (execute) fs.writeFileSync(path.join(here, `tee-swap-log-${Date.now()}.json`), JSON.stringify(log, null, 1));

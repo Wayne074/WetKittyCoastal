@@ -70,6 +70,10 @@ describe("Stripe checkout", () => {
         "shipping_options[0][shipping_rate_data][fixed_amount][amount]"
       )
     ).toBe("599");
+    const est = "shipping_options[0][shipping_rate_data][delivery_estimate]";
+    expect(params.get(`${est}[maximum][value]`)).toBe("5");
+    expect(params.get(`${est}[maximum][unit]`)).toBe("business_day");
+    expect(params.get(`${est}[minimum][value]`)).toBe("1");
     expect(params.get("success_url")).toContain(
       "wetkittycoastal.com/checkout/success"
     );

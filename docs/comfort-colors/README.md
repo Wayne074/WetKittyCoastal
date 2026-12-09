@@ -4,7 +4,7 @@ Status: **preview only.** Nothing in Printful has been changed. The swap and the
 
 ## What switches
 - 22 unisex tee listings (11 designs x front/back print), Gildan 64000 -> **Comfort Colors 1717** (6.1 oz, garment-dyed, relaxed fit). 1,320 variants.
-- 6 women's tee listings (3 designs x front/back), Gildan 64000L -> **Comfort Colors 3023CL** (6.1 oz, garment-dyed, boxy fit). 90 variants switch, 150 held (see below).
+- 6 women's tee listings (3 designs x front/back), Gildan 64000L -> **Comfort Colors 3023CL** (6.1 oz, garment-dyed, boxy fit). 150 variants switch (5 colors x 5 sizes x 6 listings); 90 duplicate-color variants are folded in. Nothing is held.
 - Retail stays **$34.00** on every variant. Hoodies, hats, stickers, flags, towel, dress, koozie and jacket don't change.
 
 ## Kept on purpose (not gaps)
@@ -37,13 +37,13 @@ Women's 64000L -> 3023CL (3023CL only comes in Black, Ivory, Orchid, Pepper, Whi
 | Black | Black | exact |
 | White | White | exact |
 | Azalea | Orchid | approximate (paler pink) |
-| Navy | none | **held** |
-| Royal | none | **held** |
-| Red | none | **held** |
-| Irish Green | none | **held** |
-| Sport Grey | none (Pepper is dark charcoal, not heather grey) | **held** |
+| Navy | Black | close (Black wins the listing; Navy is folded in, not listed twice) |
+| Royal | Pepper | approximate (dark charcoal instead of blue) |
+| Red | Orchid | approximate (nearest of the five; folded into Azalea, which already maps to Orchid) |
+| Irish Green | Ivory | approximate; folded into Sport Grey, which also maps to Ivory |
+| Sport Grey | Ivory | approximate (neutral light) |
 
-Held women's colors stay exactly as they are in Printful (nothing deleted) and are hidden on the preview. Wayne decides: drop them, keep them on the old blank, or replace with Ivory/Pepper.
+Result: every women's tee listing shows 5 colors (Black, White, Orchid, Pepper, Ivory), 25 variants each. Navy, Red and Irish Green are not listed separately because their closest color is already on the listing (15 variants per listing, 90 total, folded in). No color appears twice on any listing. Nothing is deleted in Printful; the swap script lists those variants as DROP and leaves them untouched until Wayne says to hide or remove them.
 
 ## Cost per shirt (Printful base, one print side)
 | Size | 1717 unisex | was 64000 | 3023CL women's | was 64000L |
@@ -53,7 +53,7 @@ Held women's colors stay exactly as they are in Printful (nothing deleted) and a
 | 3XL | $19.60 | $13.63 | n/a | n/a |
 
 ## Other notes
-- The new blanks have no inside-label print; 8 listings (Coastal Lifestyle and Wave Apparel tees, unisex and women's) lose their printed inside neck label.
+- The new blanks have no inside-label print; 8 listings (Coastal Lifestyle and Wave Apparel tees, unisex and women's) lose their printed inside neck label. Wayne OK'd dropping it (Dec 8).
 - Placement: same artwork file and same Printful default placement (art fit to the 12x16 in print area) as today.
 - Mockups: generated with the Printful mockup generator, saved in `client/public/images/cc/` and mapped in `server/_core/comfort-colors-mockups.json`. Shown when `COMFORT_COLORS_CATALOG=true`.
 
@@ -64,4 +64,6 @@ node scripts/printful-tee-swap.mjs                     # dry run
 node scripts/printful-tee-swap.mjs --only=476302437    # try one listing
 node scripts/printful-tee-swap.mjs --execute           # all
 ```
+Checkout delivery estimate: the Stripe checkout session shows "Ships within 5 business days" (1 to 5 business days) when a Stripe TEST key is used, or when `CHECKOUT_SHIPS_WITHIN_ESTIMATE=true`. Live Stripe shipping rates/settings are not touched (the estimate is set per session in code).
+
 Then set `COMFORT_COLORS_CATALOG=true` on Hostinger and deploy.

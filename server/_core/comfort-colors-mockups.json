@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-08",
+ "generated": "2026-12-09",
  "products": {
   "475046079": {
    "images": {
@@ -410,6 +410,14 @@
     "Azalea": {
      "cc": "Orchid",
      "path": "/images/cc/475061553-orchid.jpg"
+    },
+    "Royal": {
+     "cc": "Pepper",
+     "path": "/images/cc/475061553-pepper.jpg"
+    },
+    "RS Sport Grey": {
+     "cc": "Ivory",
+     "path": "/images/cc/475061553-ivory.jpg"
     }
    }
   },
@@ -470,6 +478,14 @@
     "Azalea": {
      "cc": "Orchid",
      "path": "/images/cc/475069318-orchid.jpg"
+    },
+    "Royal": {
+     "cc": "Pepper",
+     "path": "/images/cc/475069318-pepper.jpg"
+    },
+    "RS Sport Grey": {
+     "cc": "Ivory",
+     "path": "/images/cc/475069318-ivory.jpg"
     }
    }
   },
@@ -530,6 +546,14 @@
     "Azalea": {
      "cc": "Orchid",
      "path": "/images/cc/475246695-orchid.jpg"
+    },
+    "Royal": {
+     "cc": "Pepper",
+     "path": "/images/cc/475246695-pepper.jpg"
+    },
+    "RS Sport Grey": {
+     "cc": "Ivory",
+     "path": "/images/cc/475246695-ivory.jpg"
     }
    }
   },
@@ -942,6 +966,14 @@
     "Azalea": {
      "cc": "Orchid",
      "path": "/images/cc/476305115-orchid.jpg"
+    },
+    "Royal": {
+     "cc": "Pepper",
+     "path": "/images/cc/476305115-pepper.jpg"
+    },
+    "RS Sport Grey": {
+     "cc": "Ivory",
+     "path": "/images/cc/476305115-ivory.jpg"
     }
    }
   },
@@ -1002,6 +1034,14 @@
     "Azalea": {
      "cc": "Orchid",
      "path": "/images/cc/476308480-orchid.jpg"
+    },
+    "Royal": {
+     "cc": "Pepper",
+     "path": "/images/cc/476308480-pepper.jpg"
+    },
+    "RS Sport Grey": {
+     "cc": "Ivory",
+     "path": "/images/cc/476308480-ivory.jpg"
     }
    }
   },
@@ -1062,6 +1102,14 @@
     "Azalea": {
      "cc": "Orchid",
      "path": "/images/cc/476310836-orchid.jpg"
+    },
+    "Royal": {
+     "cc": "Pepper",
+     "path": "/images/cc/476310836-pepper.jpg"
+    },
+    "RS Sport Grey": {
+     "cc": "Ivory",
+     "path": "/images/cc/476310836-ivory.jpg"
     }
    }
   }

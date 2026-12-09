@@ -1,6 +1,7 @@
 {
- "generated": "2026-12-08T16:01:29.333Z",
- "status": "NOT EXECUTED. Waits for Wayne's OK. Nothing in Printful has been changed.",
+ "generated": "2026-12-09T03:38:01.032Z",
+ "status": "NOT EXECUTED. Nothing is held anymore (all colors mapped), but the swap itself still waits for Wayne's go-ahead. Nothing in Printful has been changed.",
+ "inside_label_decision": "Wayne OK'd dropping the inside neck label on the 8 tees that have one (Dec 8). The new Comfort Colors blanks only support an outside label.",
  "how_to_run": "node scripts/printful-tee-swap.mjs (dry run, prints what it would do). Add --execute to apply. Needs PRINTFUL_API_TOKEN (and PRINTFUL_STORE_ID if used).",
  "method": "For each mapped sync variant: PUT /store/variants/{sync_variant_id} with {variant_id: <new catalog variant>, retail_price: <unchanged>, files: [{type: placement, id: file_id}]}. Sync variant ids stay the same, so carts, links and Stripe metadata keep working. If Printful refuses a cross-product variant change, fallback: POST /store/products to create a new Comfort Colors product with the same name, files and $34 price, then hide the old one in the storefront's HIDDEN_PRODUCTS list (do not delete it).",
  "retail_price_note": "All retail prices stay $34.00. The plan never changes retail_price.",
@@ -19,8 +20,9 @@
  },
  "counts": {
   "tee_products": 28,
-  "variants_to_swap": 1410,
-  "variants_held": 150,
+  "variants_to_swap": 1470,
+  "variants_held": 0,
+  "variants_dropped_as_duplicates": 90,
   "kept_on_purpose_products": 7
  },
  "color_map": {
@@ -87,11 +89,26 @@
     "Orchid",
     "approximate"
    ],
-   "Navy": null,
-   "Royal": null,
-   "Red": null,
-   "Irish Green": null,
-   "RS Sport Grey": null
+   "Navy": [
+    "Black",
+    "close"
+   ],
+   "Royal": [
+    "Pepper",
+    "approximate"
+   ],
+   "Red": [
+    "Orchid",
+    "approximate"
+   ],
+   "Irish Green": [
+    "Ivory",
+    "approximate"
+   ],
+   "RS Sport Grey": [
+    "Ivory",
+    "approximate"
+   ]
   }
  },
  "products": [
@@ -113,7 +130,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -385,68 +403,6 @@
       "cost": "17.25"
      },
      "color_match": "approximate"
-    }
-   ],
-   "held_variants": [
-    {
-     "sync_variant_id": 5525195215,
-     "external_id": "6abc0261ebac37",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22179,
-      "color": "Navy",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525195217,
-     "external_id": "6abc0261f342d5",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22190,
-      "color": "Navy",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525195218,
-     "external_id": "6abc026206f555",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22201,
-      "color": "Navy",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525195220,
-     "external_id": "6abc02620e00b8",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22212,
-      "color": "Navy",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525195221,
-     "external_id": "6abc0262165bf6",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22223,
-      "color": "Navy",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to Navy"
     },
     {
      "sync_variant_id": 5556037681,
@@ -458,7 +414,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22587,
+      "color": "Pepper",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556037689,
@@ -470,7 +432,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22592,
+      "color": "Pepper",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556037739,
@@ -482,7 +450,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22597,
+      "color": "Pepper",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556037769,
@@ -494,7 +468,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22602,
+      "color": "Pepper",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556037777,
@@ -506,7 +486,13 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22607,
+      "color": "Pepper",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556037822,
@@ -518,7 +504,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22585,
+      "color": "Ivory",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556039724,
@@ -530,7 +522,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22590,
+      "color": "Ivory",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556039728,
@@ -542,7 +540,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22595,
+      "color": "Ivory",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556039771,
@@ -554,7 +558,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22600,
+      "color": "Ivory",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556039848,
@@ -566,7 +576,81 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22605,
+      "color": "Ivory",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
+    }
+   ],
+   "held_variants": [],
+   "dropped_duplicates": [
+    {
+     "sync_variant_id": 5525195215,
+     "external_id": "6abc0261ebac37",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22179,
+      "color": "Navy",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525195217,
+     "external_id": "6abc0261f342d5",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22190,
+      "color": "Navy",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525195218,
+     "external_id": "6abc026206f555",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22201,
+      "color": "Navy",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525195220,
+     "external_id": "6abc02620e00b8",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22212,
+      "color": "Navy",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525195221,
+     "external_id": "6abc0262165bf6",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22223,
+      "color": "Navy",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5556039875,
@@ -578,7 +662,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556039919,
@@ -590,7 +675,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556039970,
@@ -602,7 +688,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556040044,
@@ -614,7 +701,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556040091,
@@ -626,7 +714,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556040146,
@@ -638,7 +727,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556041679,
@@ -650,7 +740,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556041704,
@@ -662,7 +753,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556041720,
@@ -674,7 +766,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556041752,
@@ -686,7 +779,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     }
    ]
   },
@@ -708,7 +802,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -1792,7 +1887,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476308480,
@@ -1901,6 +1997,186 @@
       "cost": "17.25"
      },
      "color_match": "exact"
+    },
+    {
+     "sync_variant_id": 5525181244,
+     "external_id": "6abbff20101521",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22183,
+      "color": "Royal",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22587,
+      "color": "Pepper",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181245,
+     "external_id": "6abbff201c5253",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22194,
+      "color": "Royal",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22592,
+      "color": "Pepper",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181246,
+     "external_id": "6abbff2027f7e1",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22205,
+      "color": "Royal",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22597,
+      "color": "Pepper",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181247,
+     "external_id": "6abbff20334ee5",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22216,
+      "color": "Royal",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22602,
+      "color": "Pepper",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181248,
+     "external_id": "6abbff203e2ec6",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22227,
+      "color": "Royal",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "to": {
+      "variant_id": 22607,
+      "color": "Pepper",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181250,
+     "external_id": "6abbff20496581",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22181,
+      "color": "RS Sport Grey",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22585,
+      "color": "Ivory",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181251,
+     "external_id": "6abbff20547d48",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22192,
+      "color": "RS Sport Grey",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22590,
+      "color": "Ivory",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181253,
+     "external_id": "6abbff2060b372",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22203,
+      "color": "RS Sport Grey",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22595,
+      "color": "Ivory",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181255,
+     "external_id": "6abbff206e0115",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22214,
+      "color": "RS Sport Grey",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22600,
+      "color": "Ivory",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5525181256,
+     "external_id": "6abbff2079d5a4",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22225,
+      "color": "RS Sport Grey",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "to": {
+      "variant_id": 22605,
+      "color": "Ivory",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5525181257,
@@ -2083,7 +2359,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": [
+   "held_variants": [],
+   "dropped_duplicates": [
     {
      "sync_variant_id": 5525181238,
      "external_id": "6abbff1fcc8021",
@@ -2094,7 +2371,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5525181239,
@@ -2106,7 +2384,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5525181240,
@@ -2118,7 +2397,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5525181241,
@@ -2130,7 +2410,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5525181242,
@@ -2142,127 +2423,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525181244,
-     "external_id": "6abbff20101521",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22183,
-      "color": "Royal",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5525181245,
-     "external_id": "6abbff201c5253",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22194,
-      "color": "Royal",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5525181246,
-     "external_id": "6abbff2027f7e1",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22205,
-      "color": "Royal",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5525181247,
-     "external_id": "6abbff20334ee5",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22216,
-      "color": "Royal",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5525181248,
-     "external_id": "6abbff203e2ec6",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22227,
-      "color": "Royal",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5525181250,
-     "external_id": "6abbff20496581",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22181,
-      "color": "RS Sport Grey",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5525181251,
-     "external_id": "6abbff20547d48",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22192,
-      "color": "RS Sport Grey",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5525181253,
-     "external_id": "6abbff2060b372",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22203,
-      "color": "RS Sport Grey",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5525181255,
-     "external_id": "6abbff206e0115",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22214,
-      "color": "RS Sport Grey",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5525181256,
-     "external_id": "6abbff2079d5a4",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22225,
-      "color": "RS Sport Grey",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5556048743,
@@ -2274,7 +2436,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556050404,
@@ -2286,7 +2449,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556050429,
@@ -2298,7 +2462,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556050517,
@@ -2310,7 +2475,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556050533,
@@ -2322,7 +2488,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556050655,
@@ -2334,7 +2501,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556050784,
@@ -2346,7 +2514,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556050802,
@@ -2358,7 +2527,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556050841,
@@ -2370,7 +2540,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556050854,
@@ -2382,7 +2553,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     }
    ]
   },
@@ -3485,7 +3657,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476305115,
@@ -3505,7 +3678,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -3777,68 +3951,6 @@
       "cost": "17.25"
      },
      "color_match": "approximate"
-    }
-   ],
-   "held_variants": [
-    {
-     "sync_variant_id": 5525160932,
-     "external_id": "6abbfc91ee2246",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22179,
-      "color": "Navy",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525160933,
-     "external_id": "6abbfc920632c6",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22190,
-      "color": "Navy",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525160934,
-     "external_id": "6abbfc9211e154",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22201,
-      "color": "Navy",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525160935,
-     "external_id": "6abbfc921dfd45",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22212,
-      "color": "Navy",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5525160936,
-     "external_id": "6abbfc92297e64",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22223,
-      "color": "Navy",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to Navy"
     },
     {
      "sync_variant_id": 5556097745,
@@ -3850,7 +3962,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22587,
+      "color": "Pepper",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556097764,
@@ -3862,7 +3980,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22592,
+      "color": "Pepper",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556097781,
@@ -3874,7 +3998,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22597,
+      "color": "Pepper",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099281,
@@ -3886,7 +4016,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22602,
+      "color": "Pepper",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099285,
@@ -3898,7 +4034,13 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22607,
+      "color": "Pepper",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099338,
@@ -3910,7 +4052,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22585,
+      "color": "Ivory",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099412,
@@ -3922,7 +4070,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22590,
+      "color": "Ivory",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099415,
@@ -3934,7 +4088,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22595,
+      "color": "Ivory",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099446,
@@ -3946,7 +4106,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22600,
+      "color": "Ivory",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556099453,
@@ -3958,7 +4124,81 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22605,
+      "color": "Ivory",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
+    }
+   ],
+   "held_variants": [],
+   "dropped_duplicates": [
+    {
+     "sync_variant_id": 5525160932,
+     "external_id": "6abbfc91ee2246",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22179,
+      "color": "Navy",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525160933,
+     "external_id": "6abbfc920632c6",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22190,
+      "color": "Navy",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525160934,
+     "external_id": "6abbfc9211e154",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22201,
+      "color": "Navy",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525160935,
+     "external_id": "6abbfc921dfd45",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22212,
+      "color": "Navy",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5525160936,
+     "external_id": "6abbfc92297e64",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22223,
+      "color": "Navy",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5556099462,
@@ -3970,7 +4210,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556099479,
@@ -3982,7 +4223,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556099588,
@@ -3994,7 +4236,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556100964,
@@ -4006,7 +4249,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556100983,
@@ -4018,7 +4262,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556101000,
@@ -4030,7 +4275,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556101001,
@@ -4042,7 +4288,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556101007,
@@ -4054,7 +4301,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556101020,
@@ -4066,7 +4314,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556101100,
@@ -4078,7 +4327,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     }
    ]
   },
@@ -4100,7 +4350,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -5184,7 +5435,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476302437,
@@ -6285,7 +6537,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476302132,
@@ -7386,7 +7639,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476301010,
@@ -8487,7 +8741,8 @@
      "color_match": "exact-ish"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476300285,
@@ -9588,7 +9843,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476298400,
@@ -10689,7 +10945,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476296287,
@@ -11790,7 +12047,8 @@
      "color_match": "exact-ish"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476295516,
@@ -12891,7 +13149,8 @@
      "color_match": "exact-ish"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 476294587,
@@ -13992,7 +14251,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475246695,
@@ -14012,7 +14272,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -14284,68 +14545,6 @@
       "cost": "17.25"
      },
      "color_match": "approximate"
-    }
-   ],
-   "held_variants": [
-    {
-     "sync_variant_id": 5518905756,
-     "external_id": "6ab6cc39cf04d5",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22179,
-      "color": "Navy",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5518905758,
-     "external_id": "6ab6cc39e86508",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22190,
-      "color": "Navy",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5518905759,
-     "external_id": "6ab6cc3a099b82",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22201,
-      "color": "Navy",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5518905760,
-     "external_id": "6ab6cc3a1df1d8",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22212,
-      "color": "Navy",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5518905763,
-     "external_id": "6ab6cc3a311ce9",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22223,
-      "color": "Navy",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to Navy"
     },
     {
      "sync_variant_id": 5556180139,
@@ -14357,7 +14556,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22587,
+      "color": "Pepper",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556180174,
@@ -14369,7 +14574,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22592,
+      "color": "Pepper",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556180192,
@@ -14381,7 +14592,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22597,
+      "color": "Pepper",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556180260,
@@ -14393,7 +14610,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22602,
+      "color": "Pepper",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556185329,
@@ -14405,7 +14628,13 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22607,
+      "color": "Pepper",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556185482,
@@ -14417,7 +14646,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22585,
+      "color": "Ivory",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556185621,
@@ -14429,7 +14664,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22590,
+      "color": "Ivory",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556185764,
@@ -14441,7 +14682,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22595,
+      "color": "Ivory",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556185916,
@@ -14453,7 +14700,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22600,
+      "color": "Ivory",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556186042,
@@ -14465,7 +14718,81 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22605,
+      "color": "Ivory",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
+    }
+   ],
+   "held_variants": [],
+   "dropped_duplicates": [
+    {
+     "sync_variant_id": 5518905756,
+     "external_id": "6ab6cc39cf04d5",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22179,
+      "color": "Navy",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5518905758,
+     "external_id": "6ab6cc39e86508",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22190,
+      "color": "Navy",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5518905759,
+     "external_id": "6ab6cc3a099b82",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22201,
+      "color": "Navy",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5518905760,
+     "external_id": "6ab6cc3a1df1d8",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22212,
+      "color": "Navy",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5518905763,
+     "external_id": "6ab6cc3a311ce9",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22223,
+      "color": "Navy",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5556186179,
@@ -14477,7 +14804,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556186315,
@@ -14489,7 +14817,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556186358,
@@ -14501,7 +14830,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556186397,
@@ -14513,7 +14843,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556188462,
@@ -14525,7 +14856,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556188468,
@@ -14537,7 +14869,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556188471,
@@ -14549,7 +14882,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556188492,
@@ -14561,7 +14895,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556188570,
@@ -14573,7 +14908,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556188603,
@@ -14585,7 +14921,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     }
    ]
   },
@@ -14607,7 +14944,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -15691,7 +16029,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475069318,
@@ -15800,6 +16139,186 @@
       "cost": "17.25"
      },
      "color_match": "exact"
+    },
+    {
+     "sync_variant_id": 5517218140,
+     "external_id": "6ab5444e27aac5",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22183,
+      "color": "Royal",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22587,
+      "color": "Pepper",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218148,
+     "external_id": "6ab5444e27aae8",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22194,
+      "color": "Royal",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22592,
+      "color": "Pepper",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218154,
+     "external_id": "6ab5444e27ab12",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22205,
+      "color": "Royal",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22597,
+      "color": "Pepper",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218161,
+     "external_id": "6ab5444e27ab39",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22216,
+      "color": "Royal",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22602,
+      "color": "Pepper",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218162,
+     "external_id": "6ab5444e27ab54",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22227,
+      "color": "Royal",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "to": {
+      "variant_id": 22607,
+      "color": "Pepper",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218163,
+     "external_id": "6ab5444e27ab72",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22181,
+      "color": "RS Sport Grey",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22585,
+      "color": "Ivory",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218164,
+     "external_id": "6ab5444e27ab97",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22192,
+      "color": "RS Sport Grey",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22590,
+      "color": "Ivory",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218165,
+     "external_id": "6ab5444e27abb2",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22203,
+      "color": "RS Sport Grey",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22595,
+      "color": "Ivory",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218166,
+     "external_id": "6ab5444e27abd8",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22214,
+      "color": "RS Sport Grey",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "to": {
+      "variant_id": 22600,
+      "color": "Ivory",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
+    },
+    {
+     "sync_variant_id": 5517218167,
+     "external_id": "6ab5444e27abf2",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22225,
+      "color": "RS Sport Grey",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "to": {
+      "variant_id": 22605,
+      "color": "Ivory",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5517218168,
@@ -15982,7 +16501,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": [
+   "held_variants": [],
+   "dropped_duplicates": [
     {
      "sync_variant_id": 5517218103,
      "external_id": "6ab5444e27aa11",
@@ -15993,7 +16513,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5517218110,
@@ -16005,7 +16526,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5517218117,
@@ -16017,7 +16539,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5517218124,
@@ -16029,7 +16552,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Navy"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5517218132,
@@ -16041,127 +16565,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5517218140,
-     "external_id": "6ab5444e27aac5",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22183,
-      "color": "Royal",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5517218148,
-     "external_id": "6ab5444e27aae8",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22194,
-      "color": "Royal",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5517218154,
-     "external_id": "6ab5444e27ab12",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22205,
-      "color": "Royal",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5517218161,
-     "external_id": "6ab5444e27ab39",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22216,
-      "color": "Royal",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5517218162,
-     "external_id": "6ab5444e27ab54",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22227,
-      "color": "Royal",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to Royal"
-    },
-    {
-     "sync_variant_id": 5517218163,
-     "external_id": "6ab5444e27ab72",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22181,
-      "color": "RS Sport Grey",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5517218164,
-     "external_id": "6ab5444e27ab97",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22192,
-      "color": "RS Sport Grey",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5517218165,
-     "external_id": "6ab5444e27abb2",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22203,
-      "color": "RS Sport Grey",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5517218166,
-     "external_id": "6ab5444e27abd8",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22214,
-      "color": "RS Sport Grey",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
-    },
-    {
-     "sync_variant_id": 5517218167,
-     "external_id": "6ab5444e27abf2",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22225,
-      "color": "RS Sport Grey",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5556197732,
@@ -16173,7 +16578,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556197864,
@@ -16185,7 +16591,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556197968,
@@ -16197,7 +16604,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556197979,
@@ -16209,7 +16617,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556198107,
@@ -16221,7 +16630,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556198124,
@@ -16233,7 +16643,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556198243,
@@ -16245,7 +16656,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556198249,
@@ -16257,7 +16669,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556198267,
@@ -16269,7 +16682,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556199900,
@@ -16281,7 +16695,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     }
    ]
   },
@@ -17384,7 +17799,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475061553,
@@ -17404,7 +17820,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -17676,68 +18093,6 @@
       "cost": "17.25"
      },
      "color_match": "approximate"
-    }
-   ],
-   "held_variants": [
-    {
-     "sync_variant_id": 5517152698,
-     "external_id": "6ab532cf5f1b05",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22179,
-      "color": "Navy",
-      "size": "S",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5517152699,
-     "external_id": "6ab532cf5f1b19",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22190,
-      "color": "Navy",
-      "size": "M",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5517152700,
-     "external_id": "6ab532cf5f1b26",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22201,
-      "color": "Navy",
-      "size": "L",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5517152701,
-     "external_id": "6ab532cf5f1b33",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22212,
-      "color": "Navy",
-      "size": "XL",
-      "cost": "9.44"
-     },
-     "reason": "No 3023CL color close to Navy"
-    },
-    {
-     "sync_variant_id": 5517152702,
-     "external_id": "6ab532cf5f1b46",
-     "retail_price": "34.00",
-     "from": {
-      "variant_id": 22223,
-      "color": "Navy",
-      "size": "2XL",
-      "cost": "11.44"
-     },
-     "reason": "No 3023CL color close to Navy"
     },
     {
      "sync_variant_id": 5556214658,
@@ -17749,7 +18104,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22587,
+      "color": "Pepper",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556214673,
@@ -17761,7 +18122,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22592,
+      "color": "Pepper",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556214749,
@@ -17773,7 +18140,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22597,
+      "color": "Pepper",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556214783,
@@ -17785,7 +18158,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22602,
+      "color": "Pepper",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556214802,
@@ -17797,7 +18176,13 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Royal"
+     "to": {
+      "variant_id": 22607,
+      "color": "Pepper",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556215834,
@@ -17809,7 +18194,13 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22585,
+      "color": "Ivory",
+      "size": "S",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556215835,
@@ -17821,7 +18212,13 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22590,
+      "color": "Ivory",
+      "size": "M",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556215837,
@@ -17833,7 +18230,13 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22595,
+      "color": "Ivory",
+      "size": "L",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556215854,
@@ -17845,7 +18248,13 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22600,
+      "color": "Ivory",
+      "size": "XL",
+      "cost": "15.25"
+     },
+     "color_match": "approximate"
     },
     {
      "sync_variant_id": 5556215880,
@@ -17857,7 +18266,81 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to RS Sport Grey"
+     "to": {
+      "variant_id": 22605,
+      "color": "Ivory",
+      "size": "2XL",
+      "cost": "17.25"
+     },
+     "color_match": "approximate"
+    }
+   ],
+   "held_variants": [],
+   "dropped_duplicates": [
+    {
+     "sync_variant_id": 5517152698,
+     "external_id": "6ab532cf5f1b05",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22179,
+      "color": "Navy",
+      "size": "S",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5517152699,
+     "external_id": "6ab532cf5f1b19",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22190,
+      "color": "Navy",
+      "size": "M",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5517152700,
+     "external_id": "6ab532cf5f1b26",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22201,
+      "color": "Navy",
+      "size": "L",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5517152701,
+     "external_id": "6ab532cf5f1b33",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22212,
+      "color": "Navy",
+      "size": "XL",
+      "cost": "9.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
+    },
+    {
+     "sync_variant_id": 5517152702,
+     "external_id": "6ab532cf5f1b46",
+     "retail_price": "34.00",
+     "from": {
+      "variant_id": 22223,
+      "color": "Navy",
+      "size": "2XL",
+      "cost": "11.44"
+     },
+     "reason": "Folded into Black: both map to Comfort Colors Black and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Black"
     },
     {
      "sync_variant_id": 5556215892,
@@ -17869,7 +18352,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556215990,
@@ -17881,7 +18365,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556216025,
@@ -17893,7 +18378,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556216034,
@@ -17905,7 +18391,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556216054,
@@ -17917,7 +18404,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Red"
+     "reason": "Folded into Azalea: both map to Comfort Colors Orchid and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Orchid"
     },
     {
      "sync_variant_id": 5556217356,
@@ -17929,7 +18417,8 @@
       "size": "S",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556217358,
@@ -17941,7 +18430,8 @@
       "size": "M",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556217359,
@@ -17953,7 +18443,8 @@
       "size": "L",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556217360,
@@ -17965,7 +18456,8 @@
       "size": "XL",
       "cost": "9.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     },
     {
      "sync_variant_id": 5556217554,
@@ -17977,7 +18469,8 @@
       "size": "2XL",
       "cost": "11.44"
      },
-     "reason": "No 3023CL color close to Irish Green"
+     "reason": "Folded into RS Sport Grey: both map to Comfort Colors Ivory and a color is never listed twice. Not swapped; hide/remove only on Wayne's OK (the script never deletes).",
+     "would_map_to": "Ivory"
     }
    ]
   },
@@ -17999,7 +18492,8 @@
    "position": "Printful default (artwork fit to the full 12x16 in print area), same as today: the current sync files carry no custom position.",
    "inside_label": {
     "current_file_id": 1073740296,
-    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label would be dropped."
+    "note": "The new blanks have no inside-label print option (only an outside label). This inside neck label is dropped. Wayne OK'd dropping it on Dec 8.",
+    "decision": "approved_to_drop"
    },
    "variants": [
     {
@@ -19083,7 +19577,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475057564,
@@ -20184,7 +20679,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475056771,
@@ -21285,7 +21781,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475050986,
@@ -22386,7 +22883,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475048215,
@@ -23487,7 +23985,8 @@
      "color_match": "exact-ish"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475047637,
@@ -24588,7 +25087,8 @@
      "color_match": "approximate"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475046677,
@@ -25689,7 +26189,8 @@
      "color_match": "close"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475046373,
@@ -26790,7 +27291,8 @@
      "color_match": "exact-ish"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   },
   {
    "sync_product_id": 475046079,
@@ -27891,7 +28393,8 @@
      "color_match": "exact-ish"
     }
    ],
-   "held_variants": []
+   "held_variants": [],
+   "dropped_duplicates": []
   }
  ],
  "kept_on_purpose": [
