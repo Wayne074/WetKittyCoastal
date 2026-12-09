@@ -1,3 +1,26 @@
 onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - esbuild
+# pnpm 11 reads these here (the "pnpm" field in package.json is ignored).
+allowBuilds:
+  "@tailwindcss/oxide": true
+  esbuild: true
+patchedDependencies:
+  wouter@3.7.1: patches/wouter@3.7.1.patch
+overrides:
+  tailwindcss>nanoid: 3.3.7
+  # Security fixes (Dec 9, 2026 audit): same major versions, patched releases.
+  proxy-addr: ^2.0.8
+  dompurify: ^3.4.0
+  lodash: ^4.17.24
+  lodash-es: ^4.17.24
+  mermaid: ^11.14.1
+  mdast-util-to-hast: ^13.2.1
+  uuid@11: ^11.1.1
+  # Build tools only (not shipped): patched releases, same major.
+  tar: ^7.5.7
+  picomatch@4: ^4.0.4
+  postcss: ^8.5.23
+  browserslist: ^4.28.7
+  source-map-js: ^1.2.2
+  rollup@4: ^4.59.0
