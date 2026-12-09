@@ -183,17 +183,24 @@ function addShippingOption(params: URLSearchParams, subtotal: number) {
   );
   params.set(
     "shipping_options[0][shipping_rate_data][display_name]",
-    shippingAmount === 0 ? "Free standard shipping" : "Standard shipping"
+    shipsWithinEstimate()
+      ? shippingAmount === 0
+        ? "Free standard shipping, ships within 5 business days"
+        : "Standard shipping, ships within 5 business days"
+      : shippingAmount === 0
+        ? "Free standard shipping"
+        : "Standard shipping"
   );
   if (shipsWithinEstimate()) {
-    // "Ships within 5 business days": only an upper bound, 1 to 5 business days.
+    // The name says "ships within 5 business days"; the delivery estimate is 7 to 12 business days
+    // (shipping within 5 days plus transit), so checkout never promises delivery within 5 days.
     params.set(
       "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][unit]",
       "business_day"
     );
     params.set(
       "shipping_options[0][shipping_rate_data][delivery_estimate][minimum][value]",
-      "1"
+      "7"
     );
     params.set(
       "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][unit]",
@@ -201,7 +208,7 @@ function addShippingOption(params: URLSearchParams, subtotal: number) {
     );
     params.set(
       "shipping_options[0][shipping_rate_data][delivery_estimate][maximum][value]",
-      "5"
+      "12"
     );
     return;
   }

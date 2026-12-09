@@ -64,6 +64,6 @@ node scripts/printful-tee-swap.mjs                     # dry run
 node scripts/printful-tee-swap.mjs --only=476302437    # try one listing
 node scripts/printful-tee-swap.mjs --execute           # all
 ```
-Checkout delivery estimate: the Stripe checkout session shows "Ships within 5 business days" (1 to 5 business days) when a Stripe TEST key is used, or when `CHECKOUT_SHIPS_WITHIN_ESTIMATE=true`. Live Stripe shipping rates/settings are not touched (the estimate is set per session in code).
+Checkout delivery estimate: the Stripe checkout session is named "Standard shipping, ships within 5 business days" (or "Free standard shipping, ships within 5 business days" when shipping is free) with a delivery estimate of 7 to 12 business days when a Stripe TEST key is used, or when `CHECKOUT_SHIPS_WITHIN_ESTIMATE=true`. Live Stripe shipping rates/settings are not touched (the estimate is set per session in code).
 
 Then set `COMFORT_COLORS_CATALOG=true` on Hostinger and deploy.

@@ -71,12 +71,47 @@ describe("Stripe checkout", () => {
       )
     ).toBe("599");
     const est = "shipping_options[0][shipping_rate_data][delivery_estimate]";
-    expect(params.get(`${est}[maximum][value]`)).toBe("5");
+    // Test key: the label says it ships within 5 business days; delivery is estimated 7 to 12.
+    expect(params.get(`${est}[minimum][value]`)).toBe("7");
+    expect(params.get(`${est}[maximum][value]`)).toBe("12");
     expect(params.get(`${est}[maximum][unit]`)).toBe("business_day");
-    expect(params.get(`${est}[minimum][value]`)).toBe("1");
+    expect(
+      params.get("shipping_options[0][shipping_rate_data][display_name]")
+    ).toBe("Standard shipping, ships within 5 business days");
     expect(params.get("success_url")).toContain(
       "wetkittycoastal.com/checkout/success"
     );
+  });
+
+  it("keeps the old shipping name and 5 to 12 estimate with a live key unless explicitly enabled", async () => {
+    process.env.STRIPE_SECRET_KEY = "sk_live_placeholder";
+    delete process.env.CHECKOUT_SHIPS_WITHIN_ESTIMATE;
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: "cs_live_1", url: "https://checkout.stripe.com/live" }),
+    } as Response);
+    await createCheckoutSession(cart, "https://wetkittycoastal.com");
+    let params = new URLSearchParams(String(fetchMock.mock.calls[0][1].body));
+    const est = "shipping_options[0][shipping_rate_data][delivery_estimate]";
+    expect(params.get("shipping_options[0][shipping_rate_data][display_name]")).toBe("Standard shipping");
+    expect(params.get(`${est}[minimum][value]`)).toBe("5");
+    expect(params.get(`${est}[maximum][value]`)).toBe("12");
+
+    process.env.CHECKOUT_SHIPS_WITHIN_ESTIMATE = "true";
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: "cs_live_2", url: "https://checkout.stripe.com/live" }),
+    } as Response);
+    await createCheckoutSession(cart, "https://wetkittycoastal.com");
+    params = new URLSearchParams(String(fetchMock.mock.calls[1][1].body));
+    expect(params.get("shipping_options[0][shipping_rate_data][display_name]")).toBe(
+      "Standard shipping, ships within 5 business days"
+    );
+    expect(params.get(`${est}[minimum][value]`)).toBe("7");
+    expect(params.get(`${est}[maximum][value]`)).toBe("12");
+    delete process.env.CHECKOUT_SHIPS_WITHIN_ESTIMATE;
   });
 
   it("accepts a current valid webhook signature and rejects a bad one", () => {
