@@ -29,4 +29,14 @@ if (process.argv.includes("--upload")) {
     ],
     { stdio: "inherit" }
   );
+  // New version -> the Worker's page/API cache starts fresh.
+  execFileSync(
+    process.env.WRANGLER || "npx",
+    [
+      ...(process.env.WRANGLER ? [] : ["wrangler"]),
+      "kv", "key", "put", "catalog:version", snapshot.updatedAt,
+      "--binding", "WK_DATA", "--remote",
+    ],
+    { stdio: "inherit" }
+  );
 }

@@ -22,6 +22,7 @@
   "kv_namespaces": [
     { "binding": "WK_DATA", "id": "677f423838bf458298a0bdedcba1800b" }
   ],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
   "observability": { "enabled": true },
   "vars": {
     "NODE_ENV": "production",

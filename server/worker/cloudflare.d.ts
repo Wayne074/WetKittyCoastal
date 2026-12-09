@@ -12,9 +12,9 @@ declare module "cloudflare:node" {
   ): Promise<Response>;
 }
 interface KVNamespace {
-  get(key: string): Promise<string | null>;
+  get(key: string, options?: { cacheTtl?: number }): Promise<string | null>;
   get<T>(key: string, options: { type: "json"; cacheTtl?: number }): Promise<T | null>;
-  put(key: string, value: string): Promise<void>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
 }
 interface Fetcher {
   fetch(input: string | Request, init?: RequestInit): Promise<Response>;
