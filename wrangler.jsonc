@@ -37,6 +37,8 @@
   "observability": { "enabled": true },
   "vars": {
     "NODE_ENV": "production",
+    // Paid live orders are confirmed with the print partner automatically (Wayne, Dec 9).
+    "PRINTFUL_LIVE_FULFILLMENT": "true",
     "COMFORT_COLORS_CATALOG": "true",
     "DISABLE_ANALYTICS": "true",
     "NOINDEX": "true",
