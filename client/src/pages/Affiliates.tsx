@@ -41,6 +41,7 @@ export function AffiliateApplyPage() {
     );
   }, []);
   const apply = trpc.affiliates.submitApplication.useMutation();
+  const s = useProgramSettings();
   const [form, setForm] = useState({ name: "", email: "", paypalEmail: "", socials: "", note: "", website: "" });
   const set = (key: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm(f => ({ ...f, [key]: e.target.value }));
@@ -56,9 +57,9 @@ export function AffiliateApplyPage() {
         title="Rep Wet Kitty"
         intro={
           <p>
-            Love the brand and have people who listen? Apply below. Once you&apos;re approved you get your own promo code
-            that gives your people a discount, a referral link, and commission on every order that uses them. Payouts are
-            sent by PayPal.
+            Love the brand and have people who listen? Apply below. Once you&apos;re approved you get your own promo
+            code and referral link. Your people get {pct(s.discountPct)} off, and you earn {pct(s.commissionPct)}{" "}
+            commission on every order that uses them.
           </p>
         }
       />
@@ -73,6 +74,39 @@ export function AffiliateApplyPage() {
               <li>Track clicks, orders and commission on your private stats page.</li>
               <li>We pay what you&apos;ve earned by PayPal.</li>
             </ol>
+          </div>
+          <div>
+            <h2 className="mb-2 text-2xl text-foreground">The numbers</h2>
+            <ul className="space-y-2">
+              <li>
+                <strong className="text-foreground">{pct(s.discountPct)} off for your people</strong> with your code
+                or link.
+              </li>
+              <li>
+                <strong className="text-foreground">{pct(s.commissionPct)} commission for you</strong> on the order
+                subtotal after the discount, not counting shipping or tax.
+              </li>
+              <li>
+                <strong className="text-foreground">{s.cookieDays}-day credit window.</strong> Sales count for{" "}
+                {s.cookieDays} days after a link click, or whenever your code is used.
+              </li>
+              <li>
+                <strong className="text-foreground">${AFFILIATE_PAYOUT_MINIMUM_USD} minimum, paid monthly.</strong>{" "}
+                Payouts go out monthly by PayPal once your balance reaches at least $
+                {AFFILIATE_PAYOUT_MINIMUM_USD}. A balance under ${AFFILIATE_PAYOUT_MINIMUM_USD} carries over to the
+                next month.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="mb-2 text-2xl text-foreground">The fine print</h2>
+            <p>
+              Read the{" "}
+              <Link href="/affiliates/terms" className="font-semibold text-teal underline underline-offset-2">
+                affiliate program terms
+              </Link>
+              .
+            </p>
           </div>
           <div>
             <h2 className="mb-2 text-2xl text-foreground">Questions?</h2>
@@ -123,6 +157,13 @@ export function AffiliateApplyPage() {
               <button type="submit" className="btn btn-primary w-full" disabled={apply.isPending}>
                 {apply.isPending ? "Sending…" : "Send application"}
               </button>
+              <p className="text-center text-sm text-muted-foreground">
+                By applying, you agree to the{" "}
+                <Link href="/affiliates/terms" className="font-semibold text-teal underline underline-offset-2">
+                  affiliate program terms
+                </Link>
+                .
+              </p>
             </form>
           )}
         </div>
@@ -259,6 +300,82 @@ export function AffiliateStatsPage() {
         <p className="text-sm text-muted-foreground">
           Want to rep more? See the <Link href="/collections/apparel" className="font-semibold text-teal underline underline-offset-2">full shop</Link>.
         </p>
+      </section>
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- */
+/* Program numbers + terms                                           */
+/* ---------------------------------------------------------------- */
+
+export const AFFILIATE_PAYOUT_MINIMUM_USD = 25;
+
+function useProgramSettings() {
+  const program = trpc.affiliates.program.useQuery(undefined, { staleTime: 5 * 60 * 1000 });
+  return program.data ?? { commissionPct: 10, discountPct: 10, cookieDays: 30 };
+}
+
+function pct(value: number) {
+  return `${Number.isInteger(value) ? value : value.toFixed(1)}%`;
+}
+
+export function AffiliateTermsPage() {
+  const s = useProgramSettings();
+  useEffect(() => {
+    setPageMeta(
+      "Affiliate Program Terms | Wet Kitty Coastal",
+      "The rules for the Wet Kitty Coastal affiliate program: how sales are credited, payouts, and what's not allowed."
+    );
+  }, []);
+  return (
+    <div className="min-h-screen bg-background">
+      <Hero
+        eyebrow="Affiliate program"
+        title="Affiliate Terms"
+        intro={
+          <p>
+            The short version of the rules for repping Wet Kitty Coastal.{" "}
+            <Link href="/affiliates" className="font-semibold text-teal underline underline-offset-2">
+              Back to the affiliate program
+            </Link>
+          </p>
+        }
+      />
+      <section className="container max-w-4xl space-y-8 py-10 text-muted-foreground md:py-14">
+        <div>
+          <h2 className="mb-2 text-2xl text-foreground">How sales are credited</h2>
+          <p>
+            A sale counts for you when a shopper buys within {s.cookieDays} days of clicking your referral link, or
+            whenever your promo code is used at checkout. Your commission is {pct(s.commissionPct)} of the order subtotal
+            after the {pct(s.discountPct)} discount, not counting shipping or tax.
+          </p>
+        </div>
+        <div>
+          <h2 className="mb-2 text-2xl text-foreground">Payouts</h2>
+          <p>
+            Payouts go out monthly by PayPal once your balance reaches at least ${AFFILIATE_PAYOUT_MINIMUM_USD}. A
+            balance under ${AFFILIATE_PAYOUT_MINIMUM_USD} carries over to the next month.
+          </p>
+        </div>
+        <div>
+          <h2 className="mb-2 text-2xl text-foreground">What&apos;s not allowed</h2>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>No self-referrals, and no buying with your own code or link.</li>
+            <li>No spam, and no paid search ads on the Wet Kitty Coastal brand name.</li>
+          </ul>
+        </div>
+        <div>
+          <h2 className="mb-2 text-2xl text-foreground">Refunds and returns</h2>
+          <p>Commissions are reversed on refunds and returns.</p>
+        </div>
+        <div>
+          <h2 className="mb-2 text-2xl text-foreground">Accounts and changes</h2>
+          <p>
+            We review every application by hand, and we can approve, decline or end any affiliate account. These terms
+            can change. Questions? Email <EmailLink />.
+          </p>
+        </div>
       </section>
     </div>
   );

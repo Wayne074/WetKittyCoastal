@@ -91,6 +91,10 @@ function Settings({ data, onSaved }: { data: Overview; onSaved: () => void }) {
         New rates apply to affiliates you approve from now on. Each approved affiliate keeps the rates they were approved with.
         Commission is figured on the order subtotal after the discount, not shipping or tax.
       </p>
+      <p className="text-xs text-muted-foreground md:col-span-4">
+        Payout policy: paid monthly by PayPal once an affiliate&apos;s balance reaches at least $25; smaller balances
+        carry over to the next month. This is information only; record payouts as usual.
+      </p>
     </form>
   );
 }

@@ -22,7 +22,7 @@ import CheckoutSuccess from "./pages/CheckoutSuccess";
 import OpenSoon from "./pages/OpenSoon";
 import SizeGuidePage from "./pages/SizeGuide";
 import SearchPage from "./pages/Search";
-import { AffiliateApplyPage, AffiliateStatsPage } from "./pages/Affiliates";
+import { AffiliateApplyPage, AffiliateStatsPage, AffiliateTermsPage } from "./pages/Affiliates";
 import AffiliateAdminPage from "./pages/AffiliateAdmin";
 import {
   AboutPage,
@@ -115,6 +115,7 @@ function Router() {
                     </Route>
                     <Route path={"/size-guide"} component={SizeGuidePage} />
                     <Route path={"/affiliates"} component={AffiliateApplyPage} />
+                    <Route path={"/affiliates/terms"} component={AffiliateTermsPage} />
                     <Route path={"/affiliates/admin"} component={AffiliateAdminPage} />
                     <Route path={"/affiliates/stats/:token"} component={AffiliateStatsPage} />
                     <Route path={"/search"}>

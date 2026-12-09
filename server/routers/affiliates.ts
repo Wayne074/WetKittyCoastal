@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { publicProcedure, router } from "../_core/trpc";
+import { readAffiliateData } from "../affiliates/store";
 import {
   adminOverview,
   affiliateStats,
@@ -54,6 +55,11 @@ export const affiliatesRouter = router({
       await applyAsAffiliate(input);
       return { ok: true };
     }),
+  /** Public program numbers for /affiliates and /affiliates/terms (admin settings). */
+  program: publicProcedure.query(async () => {
+    const { settings } = await readAffiliateData();
+    return settings;
+  }),
   referral: publicProcedure.query(async ({ ctx }) => referralInfo(ctx.req)),
   stats: publicProcedure
     .input(z.object({ token: z.string().min(16).max(100) }))

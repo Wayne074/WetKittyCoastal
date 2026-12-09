@@ -70,6 +70,10 @@ const STATIC_PAGES: Record<
     title: "Affiliate Program | Wet Kitty Coastal",
     description: "Rep Wet Kitty Coastal. Apply to the affiliate program, share your code, and earn commission on every order.",
   },
+  "/affiliates/terms": {
+    title: "Affiliate Program Terms | Wet Kitty Coastal",
+    description: "The rules for the Wet Kitty Coastal affiliate program: how sales are credited, payouts, and what's not allowed.",
+  },
   "/affiliates/admin": {
     title: "Affiliate Admin | Wet Kitty Coastal",
     description: DEFAULT_DESCRIPTION,

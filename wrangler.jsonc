@@ -21,7 +21,7 @@
     { "pattern": "www.wetkittycoastal.com/*", "zone_name": "wetkittycoastal.com" }
   ],
   "alias": { "iconv-lite": "./dist/worker/iconv-lite.cjs" },
-  "preview_urls": false,
+  "preview_urls": true,
   "assets": {
     "directory": "dist/public",
     "binding": "ASSETS",
