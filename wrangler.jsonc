@@ -14,6 +14,12 @@
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
+  // Routes are attached to the wetkittycoastal.com zone; they only take effect once the
+  // zone is active (nameservers moved to Cloudflare).
+  "routes": [
+    { "pattern": "wetkittycoastal.com/*", "zone_name": "wetkittycoastal.com" },
+    { "pattern": "www.wetkittycoastal.com/*", "zone_name": "wetkittycoastal.com" }
+  ],
   "alias": { "iconv-lite": "./dist/worker/iconv-lite.cjs" },
   "preview_urls": false,
   "assets": {

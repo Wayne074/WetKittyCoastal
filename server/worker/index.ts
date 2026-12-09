@@ -138,6 +138,13 @@ function remember(key: string, value: Cached) {
 export default {
   async fetch(request: Request, _env: Env, ctx: ExecutionContext) {
     const url = new URL(request.url);
+    // www -> apex, same as the Node server's canonical redirect.
+    if (url.hostname === "www.wetkittycoastal.com") {
+      url.hostname = "wetkittycoastal.com";
+      url.protocol = "https:";
+      const code = request.method === "GET" || request.method === "HEAD" ? 301 : 308;
+      return Response.redirect(url.toString(), code);
+    }
     if (url.pathname === "/img" && request.method === "GET")
       return resizedImage(request);
     if (cacheKind(url, request)) return cached(url, request, _env, ctx);
