@@ -332,25 +332,33 @@ function parseStripeSignature(header: string) {
 }
 
 export function verifyStripeWebhook(rawBody: Buffer, signatureHeader: string) {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim();
-  if (!secret) throw new Error("STRIPE_WEBHOOK_SECRET is missing");
+  // Comma-separated list allowed, so one server can accept two endpoints
+  // (e.g. the workers.dev endpoint and wetkittycoastal.com during a move).
+  const secrets = (process.env.STRIPE_WEBHOOK_SECRET ?? "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean);
+  if (!secrets.length) throw new Error("STRIPE_WEBHOOK_SECRET is missing");
   const { timestamp, signatures } = parseStripeSignature(signatureHeader);
   if (!timestamp || !signatures.length)
     throw new Error("Malformed Stripe signature");
   const age = Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp));
   if (!Number.isFinite(age) || age > 300)
     throw new Error("Expired Stripe signature");
-  const expected = createHmac("sha256", secret)
-    .update(`${timestamp}.`)
-    .update(rawBody)
-    .digest("hex");
-  const expectedBuffer = Buffer.from(expected);
-  const valid = signatures.some(signature => {
-    const provided = Buffer.from(signature);
-    return (
-      provided.length === expectedBuffer.length &&
-      timingSafeEqual(provided, expectedBuffer)
+  const valid = secrets.some(secret => {
+    const expectedBuffer = Buffer.from(
+      createHmac("sha256", secret)
+        .update(`${timestamp}.`)
+        .update(rawBody)
+        .digest("hex")
     );
+    return signatures.some(signature => {
+      const provided = Buffer.from(signature);
+      return (
+        provided.length === expectedBuffer.length &&
+        timingSafeEqual(provided, expectedBuffer)
+      );
+    });
   });
   if (!valid) throw new Error("Invalid Stripe signature");
   return JSON.parse(rawBody.toString("utf8")) as StripeEvent;

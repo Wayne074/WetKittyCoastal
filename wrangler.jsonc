@@ -1,7 +1,12 @@
-// Cloudflare Workers config (test/preview deploy on workers.dev).
-// Secrets (never committed) are set with `wrangler secret put`:
-//   STRIPE_SECRET_KEY (sk_test_ only here), STRIPE_WEBHOOK_SECRET,
-//   CART_SIGNING_SECRET, AFFILIATE_ADMIN_PASSWORD, PRINTFUL_API_TOKEN
+// Cloudflare Workers config: LIVE store (Wayne approved the move Dec 9, 2026).
+// Secrets (never committed), set with `wrangler secret bulk`:
+//   STRIPE_SECRET_KEY (live), STRIPE_WEBHOOK_SECRET (comma-separated: the
+//   wetkittycoastal.com endpoint + the workers.dev endpoint), CART_SIGNING_SECRET,
+//   AFFILIATE_ADMIN_PASSWORD, PRINTFUL_API_TOKEN
+// Until the DNS move: PUBLIC_SITE_URL is the workers.dev URL and the site stays
+// noindex with analytics off, so it does not compete with wetkittycoastal.com.
+// At the DNS move: PUBLIC_SITE_URL=https://wetkittycoastal.com, drop NOINDEX and
+// DISABLE_ANALYTICS, add the custom domains (see docs/CLOUDFLARE.md).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "wetkittycoastal",
@@ -27,7 +32,6 @@
   "vars": {
     "NODE_ENV": "production",
     "COMFORT_COLORS_CATALOG": "true",
-    "ORDER_FULFILLMENT_DISABLED": "true",
     "DISABLE_ANALYTICS": "true",
     "NOINDEX": "true",
     "PUBLIC_SITE_URL": "https://wetkittycoastal.wetkittycoastal.workers.dev"

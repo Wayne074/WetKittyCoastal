@@ -1,7 +1,10 @@
 # Cloudflare Workers deploy
 
-Test deploy: https://wetkittycoastal.wetkittycoastal.workers.dev (Stripe TEST, noindex,
-fulfillment off). Account "Bigcat@wetkittycoastal.com's Account", KV namespace
+LIVE (Dec 9, 2026) at https://wetkittycoastal.wetkittycoastal.workers.dev: live Stripe
+(acct_1UGLgZEe3jlHjcBc), fulfillment on, noindex + analytics off until the DNS move.
+Stripe endpoint we_1Uks9pEe3jlHjcBcKYcOgRsY (workers.dev) exists but is DISABLED on purpose:
+after the DNS move the existing wetkittycoastal.com endpoint reaches the Worker, and two
+enabled endpoints would process every order twice. STRIPE_WEBHOOK_SECRET holds both secrets. Account "Bigcat@wetkittycoastal.com's Account", KV namespace
 `wetkittycoastal-data` (binding WK_DATA).
 
 ## Build + deploy

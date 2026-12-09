@@ -7,6 +7,7 @@
  * - affiliates.json / email-subscribers.json live in KV (binding WK_DATA);
  *   the Printful catalog is read from a KV snapshot (key catalog:v1).
  */
+import "../_core/liveDefaults";
 import { env } from "cloudflare:workers";
 import { handleAsNodeRequest } from "cloudflare:node";
 import { createServer } from "node:http";
