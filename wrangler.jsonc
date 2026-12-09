@@ -1,0 +1,34 @@
+// Cloudflare Workers config (test/preview deploy on workers.dev).
+// Secrets (never committed) are set with `wrangler secret put`:
+//   STRIPE_SECRET_KEY (sk_test_ only here), STRIPE_WEBHOOK_SECRET,
+//   CART_SIGNING_SECRET, AFFILIATE_ADMIN_PASSWORD, PRINTFUL_API_TOKEN
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wetkittycoastal",
+  "main": "dist/worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "alias": { "iconv-lite": "./dist/worker/iconv-lite.cjs" },
+  "preview_urls": false,
+  "assets": {
+    "directory": "dist/public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    // dynamic versions win over the static files of the same name
+    "run_worker_first": ["/robots.txt", "/sitemap.xml", "/index.html"]
+  },
+  "kv_namespaces": [
+    { "binding": "WK_DATA", "id": "677f423838bf458298a0bdedcba1800b" }
+  ],
+  "observability": { "enabled": true },
+  "vars": {
+    "NODE_ENV": "production",
+    "COMFORT_COLORS_CATALOG": "true",
+    "ORDER_FULFILLMENT_DISABLED": "true",
+    "DISABLE_ANALYTICS": "true",
+    "NOINDEX": "true",
+    "PUBLIC_SITE_URL": "https://wetkittycoastal.wetkittycoastal.workers.dev"
+  }
+}

@@ -894,7 +894,46 @@ export function applyComfortColors(product: Product): Product {
 
 let catalogInflight: Promise<Product[]> | null = null;
 
+/**
+ * Cloudflare Workers: the free plan allows 50 outbound requests per visit,
+ * fewer than a full Printful crawl needs, so the Worker reads a catalog
+ * snapshot (written by scripts/cf-catalog-snapshot.ts) instead of crawling.
+ */
+export type CatalogSnapshot = { updatedAt: string; products: Product[] };
+let snapshotLoader: (() => Promise<CatalogSnapshot | null>) | null = null;
+
+export function setCatalogSnapshotLoader(
+  loader: (() => Promise<CatalogSnapshot | null>) | null
+) {
+  snapshotLoader = loader;
+}
+
+async function loadCatalogFromSnapshot(): Promise<Product[]> {
+  const snapshot = await snapshotLoader!();
+  if (!snapshot?.products?.length) {
+    throw new TRPCError({
+      code: "PRECONDITION_FAILED",
+      message: "The shop catalog is not connected yet.",
+    });
+  }
+  catalogCache = {
+    expiresAt: Date.now() + CATALOG_CACHE_MS,
+    products: snapshot.products,
+  };
+  catalogUpdatedAt = new Date(snapshot.updatedAt);
+  return snapshot.products;
+}
+
 async function loadCatalog(): Promise<Product[]> {
+  if (snapshotLoader) return loadCatalogFromSnapshot();
+  const unique = await crawlPrintfulCatalog();
+  catalogCache = { expiresAt: Date.now() + CATALOG_CACHE_MS, products: unique };
+  catalogUpdatedAt = new Date();
+  return unique;
+}
+
+/** Full Printful crawl + normalisation (no caching). */
+export async function crawlPrintfulCatalog(): Promise<Product[]> {
   const summaries = await printfulFetch<SyncProductSummary[]>(
     "/store/products?limit=100"
   );
@@ -918,12 +957,9 @@ async function loadCatalog(): Promise<Product[]> {
     );
   }
 
-  const unique = sortFeatured(
+  return sortFeatured(
     dedupeByTitle(mergeFrontBackPairs(mergeColorGroups(products)))
   );
-  catalogCache = { expiresAt: Date.now() + CATALOG_CACHE_MS, products: unique };
-  catalogUpdatedAt = new Date();
-  return unique;
 }
 
 /** When the catalog was last loaded from Printful (sitemap lastmod). */
@@ -944,6 +980,18 @@ function refreshCatalog() {
  * first load. Concurrent cold requests share one crawl.
  */
 async function fetchCatalog(): Promise<Product[]> {
+  // Workers: never share a pending load across requests (its I/O belongs to
+  // the request that started it); a snapshot read is cheap, so just await it.
+  if (snapshotLoader) {
+    if (catalogCache && catalogCache.expiresAt > Date.now())
+      return catalogCache.products;
+    try {
+      return await loadCatalogFromSnapshot();
+    } catch (err) {
+      if (catalogCache) return catalogCache.products;
+      throw err;
+    }
+  }
   if (catalogCache) {
     if (catalogCache.expiresAt <= Date.now())
       refreshCatalog().catch(err =>
@@ -956,7 +1004,7 @@ async function fetchCatalog(): Promise<Product[]> {
 
 /** Start loading the catalog at boot so the first visitor doesn't wait. */
 export function warmCatalog(): Promise<Product[] | null> {
-  if (!isPrintfulConfigured()) return Promise.resolve(null);
+  if (!isPrintfulConfigured() && !snapshotLoader) return Promise.resolve(null);
   return refreshCatalog().catch(err => {
     console.error("[Printful] warm-up failed", err);
     return null;
@@ -970,7 +1018,7 @@ export function cachedCatalog(): Product[] | null {
 
 /** Catalog, or null if it can't be loaded within `ms`. */
 export async function catalogWithin(ms: number): Promise<Product[] | null> {
-  if (catalogCache) return fetchCatalog();
+  if (catalogCache || snapshotLoader) return fetchCatalog().catch(() => null);
   if (!isPrintfulConfigured()) return null;
   return Promise.race([
     refreshCatalog().catch(() => null),

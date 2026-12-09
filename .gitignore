@@ -116,3 +116,7 @@ client/public/__manus__/version.json
 # Newsletter file store (used when DATABASE_URL is not set)
 wkc-data/
 email-subscribers.json
+
+# Cloudflare Workers local files
+.dev.vars*
+.wrangler/

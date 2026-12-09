@@ -4,11 +4,12 @@
  * Same approach as the newsletter fallback: Hostinger has no MySQL, so all
  * affiliate data lives in one JSON file in DATA_DIR (default ../wkc-data,
  * outside the app folder so a redeploy does not wipe it). Writes are queued
- * and atomic (write a temp file, then rename).
+ * and atomic (write a temp file, then rename). On Cloudflare Workers the
+ * same document lives in KV instead (see server/_core/docStore.ts).
  */
-import fs from "node:fs/promises";
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
+import { dataDir, docStore } from "../_core/docStore";
 
 export type AffiliateStatus = "pending" | "approved" | "rejected";
 export type PromoMode = "stripe-test" | "stripe-live" | "dry-run";
@@ -80,10 +81,6 @@ export const DEFAULT_SETTINGS: AffiliateSettings = {
   cookieDays: 30,
 };
 
-function dataDir() {
-  return process.env.DATA_DIR || path.resolve(process.cwd(), "..", "wkc-data");
-}
-
 export function affiliateStorePath() {
   return path.join(dataDir(), "affiliates.json");
 }
@@ -109,27 +106,19 @@ function serialized<T>(fn: () => Promise<T>): Promise<T> {
 }
 
 async function readRaw(): Promise<AffiliateData> {
-  try {
-    const raw = await fs.readFile(affiliateStorePath(), "utf8");
-    const parsed = JSON.parse(raw) as Partial<AffiliateData>;
-    return {
-      settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
-      affiliates: parsed.affiliates ?? [],
-      orders: parsed.orders ?? [],
-      payouts: parsed.payouts ?? [],
-    };
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return empty();
-    throw error;
-  }
+  const raw = await docStore().read("affiliates.json");
+  if (raw === null) return empty();
+  const parsed = JSON.parse(raw) as Partial<AffiliateData>;
+  return {
+    settings: { ...DEFAULT_SETTINGS, ...(parsed.settings ?? {}) },
+    affiliates: parsed.affiliates ?? [],
+    orders: parsed.orders ?? [],
+    payouts: parsed.payouts ?? [],
+  };
 }
 
 async function writeRaw(data: AffiliateData) {
-  await fs.mkdir(dataDir(), { recursive: true });
-  const dest = affiliateStorePath();
-  const tmp = `${dest}.${process.pid}.${Date.now()}.tmp`;
-  await fs.writeFile(tmp, `${JSON.stringify(data, null, 2)}\n`, "utf8");
-  await fs.rename(tmp, dest);
+  await docStore().write("affiliates.json", `${JSON.stringify(data, null, 2)}\n`);
 }
 
 /** Read a consistent snapshot. */

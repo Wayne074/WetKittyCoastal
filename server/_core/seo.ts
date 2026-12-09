@@ -477,10 +477,19 @@ export function registerSeoRoutes(app: Express) {
 }
 
 let templateCache: { path: string; html: string } | null = null;
+let templateLoader: (() => Promise<string>) | null = null;
+
+/** Cloudflare Workers: read index.html from the static assets binding. */
+export function setTemplateLoader(loader: (() => Promise<string>) | null) {
+  templateLoader = loader;
+  templateCache = null;
+}
 
 async function readTemplate(filePath: string) {
   if (templateCache?.path === filePath) return templateCache.html;
-  const html = await fs.promises.readFile(filePath, "utf-8");
+  const html = templateLoader
+    ? await templateLoader()
+    : await fs.promises.readFile(filePath, "utf-8");
   templateCache = { path: filePath, html };
   return html;
 }

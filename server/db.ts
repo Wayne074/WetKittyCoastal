@@ -1,6 +1,4 @@
 import { eq, and, desc, asc, gte, sql } from "drizzle-orm";
-import fs from "node:fs/promises";
-import path from "node:path";
 import { drizzle } from "drizzle-orm/mysql2";
 import {
   InsertUser,
@@ -16,6 +14,12 @@ import {
   emailSubscribers,
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
+import {
+  listSubscribersInFile,
+  normalizeEmail,
+  subscribeEmailToFile,
+  unsubscribeEmailInFile,
+} from './newsletterStore';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
@@ -364,75 +368,6 @@ export async function unlikePhoto(userId: number, photoId: number) {
 // Email subscriber queries
 // When DATABASE_URL is set, signups go to MySQL. Otherwise they are appended to a
 // JSON file outside the app directory so Hostinger redeploys do not wipe them.
-type FileSubscriber = {
-  email: string;
-  source?: string;
-  isSubscribed: boolean;
-  createdAt: string;
-};
-
-function normalizeEmail(email: string) {
-  return email.trim().toLowerCase();
-}
-
-function subscriberStoreDir() {
-  return process.env.DATA_DIR || path.resolve(process.cwd(), "..", "wkc-data");
-}
-
-function subscriberStorePath() {
-  return path.join(subscriberStoreDir(), "email-subscribers.json");
-}
-
-let subscriberFileQueue: Promise<unknown> = Promise.resolve();
-
-function withSubscriberFile<T>(fn: () => Promise<T>): Promise<T> {
-  const run = subscriberFileQueue.then(fn, fn);
-  subscriberFileQueue = run.then(
-    () => undefined,
-    () => undefined
-  );
-  return run;
-}
-
-async function readSubscriberFile(): Promise<FileSubscriber[]> {
-  try {
-    const raw = await fs.readFile(subscriberStorePath(), "utf8");
-    const parsed = JSON.parse(raw) as unknown;
-    return Array.isArray(parsed) ? (parsed as FileSubscriber[]) : [];
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOENT") return [];
-    throw error;
-  }
-}
-
-async function writeSubscriberFile(records: FileSubscriber[]) {
-  await fs.mkdir(subscriberStoreDir(), { recursive: true });
-  const dest = subscriberStorePath();
-  const tmp = `${dest}.${process.pid}.tmp`;
-  await fs.writeFile(tmp, `${JSON.stringify(records, null, 2)}\n`, "utf8");
-  await fs.rename(tmp, dest);
-}
-
-async function subscribeEmailToFile(email: string, source?: string) {
-  await withSubscriberFile(async () => {
-    const records = await readSubscriberFile();
-    const existing = records.find(record => record.email === email);
-    if (existing) {
-      existing.isSubscribed = true;
-      if (source) existing.source = source;
-    } else {
-      records.push({
-        email,
-        source,
-        isSubscribed: true,
-        createdAt: new Date().toISOString(),
-      });
-    }
-    await writeSubscriberFile(records);
-  });
-}
-
 let _ensuredEmailSubscribersTable = false;
 
 async function ensureEmailSubscribersTable(db: NonNullable<Awaited<ReturnType<typeof getDb>>>) {
@@ -473,14 +408,7 @@ export async function unsubscribeEmail(email: string) {
   const normalized = normalizeEmail(email);
   const db = await getDb();
   if (!db) {
-    await withSubscriberFile(async () => {
-      const records = await readSubscriberFile();
-      const existing = records.find(record => record.email === normalized);
-      if (existing) {
-        existing.isSubscribed = false;
-        await writeSubscriberFile(records);
-      }
-    });
+    await unsubscribeEmailInFile(normalized);
     return;
   }
 
@@ -491,16 +419,7 @@ export async function unsubscribeEmail(email: string) {
 export async function getEmailSubscribers(isSubscribed = true) {
   const db = await getDb();
   if (!db) {
-    const records = await withSubscriberFile(() => readSubscriberFile());
-    return records
-      .filter(record => record.isSubscribed === isSubscribed)
-      .map(record => ({
-        id: 0,
-        email: record.email,
-        source: record.source ?? null,
-        isSubscribed: record.isSubscribed,
-        createdAt: new Date(record.createdAt),
-      }));
+    return listSubscribersInFile(isSubscribed);
   }
 
   await ensureEmailSubscribersTable(db);
